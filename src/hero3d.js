@@ -1,127 +1,224 @@
-// Úvodný 3D objekt: tekutý "kov" z Three.js. Povrch sa vlní šumom, farby prechádzajú
-// z oranžovej cez jantárovú do kobaltovej, okraj chytá svetlo. Reaguje na kurzor a scroll.
-import { WebGLRenderer, Scene, PerspectiveCamera, Mesh, IcosahedronGeometry, ShaderMaterial, Vector2, Color } from "three";
+// Úvodný 3D objekt: objektív fotoaparátu so skutočnou clonou z 9 lamiel.
+// Pri načítaní sa clona otvorí z f/16 na f/2.8, pri scrolle sa otvorí naplno
+// a kamera prejde otvorom do stránky. Za clonou je svetlo, ktoré objektívom prechádza.
+import {
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Shape, ExtrudeGeometry, CylinderGeometry,
+  TorusGeometry, RingGeometry, CircleGeometry, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture,
+  PMREMGenerator, DirectionalLight, SRGBColorSpace, DoubleSide, Vector2, AdditiveBlending, Matrix4
+} from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-const noise = /* glsl */`
-vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-float snoise(vec3 v){
-  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
-  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
-  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
-  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
-  i=mod289(i);
-  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
-  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
-  vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
-  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
-  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
-  vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
-  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
-  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
-  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
-  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
-  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
-}`;
+const BLADES = 9;
+const PIVOT_R = 1.2;      // polomer, na ktorom sú čapy lamiel (skryté za predným prstencom)
+const BLADE_W = 0.66;
+const BLADE_L = 2.5;
+const OPEN_R = 1.1;       // pri tomto polomere otvoru je clona schovaná za prstencom
 
-const vertexShader = /* glsl */`
-uniform float uTime; uniform vec2 uPointer; uniform float uAmp;
-varying vec3 vNormal; varying vec3 vView; varying float vNoise;
-${noise}
-float field(vec3 p){
-  return snoise(p*1.15+vec3(uTime*0.18,uTime*0.12,0.0))*0.55
-       + snoise(p*2.6-vec3(0.0,uTime*0.22,uTime*0.1))*0.18;
+// Vzdialenosť vnútornej hrany lamely od stredu pri natočení beta
+function openingRadius(beta, phi) {
+  const a = phi + Math.PI / 2 + beta;
+  const P = [PIVOT_R * Math.cos(phi), PIVOT_R * Math.sin(phi)];
+  const n = [-Math.sin(a), Math.cos(a)];
+  const d = [Math.cos(a), Math.sin(a)];
+  const Q = [P[0] + n[0] * BLADE_W / 2, P[1] + n[1] * BLADE_W / 2];
+  return Math.abs(Q[0] * d[1] - Q[1] * d[0]);
 }
-void main(){
-  vec3 p=position;
-  float n=field(normalize(p)+vec3(uPointer*0.35,0.0));
-  vNoise=n;
-  vec3 displaced=p+normal*n*uAmp;
-  // normála z posunutých susedov, aby svetlo sedelo na vlnách
-  vec3 t=normalize(cross(normal,vec3(0.0,1.0,0.0)+0.001)); vec3 b=normalize(cross(normal,t));
-  float e=0.02;
-  vec3 pt=p+t*e; vec3 pb=p+b*e;
-  pt+=normalize(pt)*field(normalize(pt)+vec3(uPointer*0.35,0.0))*uAmp;
-  pb+=normalize(pb)*field(normalize(pb)+vec3(uPointer*0.35,0.0))*uAmp;
-  vec3 nrm=normalize(cross(pt-displaced,pb-displaced));
-  if(dot(nrm,normal)<0.0) nrm=-nrm;
-  vec4 mv=modelViewMatrix*vec4(displaced,1.0);
-  vNormal=normalize(normalMatrix*nrm);
-  vView=normalize(-mv.xyz);
-  gl_Position=projectionMatrix*mv;
-}`;
+// Natočenie lamely pre požadovaný polomer otvoru (binárne hľadanie)
+function betaFor(radius) {
+  let lo = -0.9, hi = 0.9;
+  for (let k = 0; k < 40; k++) {
+    const mid = (lo + hi) / 2;
+    if (openingRadius(mid, 0) > radius) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+// Clonové číslo → polomer otvoru (f/1.4 = naplno otvorená, f/16 = takmer zatvorená)
+const fToRadius = f => Math.max(0.06, Math.min(OPEN_R, 0.98 * 1.4 / f));
 
-const fragmentShader = /* glsl */`
-uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform float uTime;
-varying vec3 vNormal; varying vec3 vView; varying float vNoise;
-void main(){
-  vec3 n=normalize(vNormal);
-  float fres=pow(1.0-max(dot(n,vView),0.0),2.4);
-  float band=0.5+0.5*sin(vNoise*5.0+n.y*2.2+uTime*0.35);
-  vec3 base=mix(uA,uB,smoothstep(0.15,0.85,band));
-  base=mix(base,uC,smoothstep(0.35,1.0,n.x*0.6-n.y*0.5+vNoise*0.6));
-  vec3 L=normalize(vec3(-0.4,0.8,0.6));
-  float diff=0.35+0.65*max(dot(n,L),0.0);
-  float spec=pow(max(dot(reflect(-L,n),vView),0.0),36.0);
-  vec3 col=base*diff+spec*vec3(1.0,0.93,0.82)*0.9+fres*vec3(1.0,0.82,0.6)*0.55;
-  col*=0.92;
-  gl_FragColor=vec4(col,1.0);
-}`;
+function ringTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 1024;
+  const g = c.getContext("2d");
+  g.fillStyle = "#151210"; g.fillRect(0, 0, 1024, 1024);
+  // jemné sústružené drážky
+  for (let r = 360; r < 512; r += 3) {
+    g.strokeStyle = `rgba(255,255,255,${0.015 + (r % 9 === 0 ? 0.02 : 0)})`;
+    g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke();
+  }
+  g.translate(512, 512);
+  const text = "KAMIL HORTÍK  ·  PHOTO & WEB  ·  50 mm  1:1.4  ·  ⌀58  ·  ";
+  g.font = "600 30px 'Mona Sans', Arial, sans-serif";
+  g.fillStyle = "rgba(239,233,220,.82)";
+  const radius = 430, chars = [...text];
+  const step = (Math.PI * 2) / chars.length;
+  chars.forEach((ch, i) => {
+    g.save(); g.rotate(i * step - Math.PI / 2); g.translate(0, -radius); g.fillText(ch, -8, 0); g.restore();
+  });
+  // červená bodka ako na objektívoch
+  g.fillStyle = "#ff5a1f"; g.beginPath(); g.arc(0, -470, 9, 0, Math.PI * 2); g.fill();
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+function lightTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 512;
+  const g = c.getContext("2d");
+  const grd = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  grd.addColorStop(0, "rgba(255,244,222,1)");
+  grd.addColorStop(0.25, "rgba(255,196,120,.95)");
+  grd.addColorStop(0.6, "rgba(255,110,40,.55)");
+  grd.addColorStop(1, "rgba(120,30,10,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+  // bokeh krúžky
+  const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+  for (let i = 0; i < 26; i++) {
+    const x = 256 + (rnd() - 0.5) * 360, y = 256 + (rnd() - 0.5) * 360, r = 10 + rnd() * 34;
+    g.fillStyle = `rgba(255,${180 + Math.round(rnd() * 60)},${120 + Math.round(rnd() * 60)},${0.08 + rnd() * 0.16})`;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace;
+  return t;
+}
 
 export function mountHero(canvas, { reduced }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   if (!renderer.getContext()) throw new Error("no webgl");
   renderer.setClearColor(0x000000, 0);
   const scene = new Scene();
-  const camera = new PerspectiveCamera(32, 1, 0.1, 50);
-  camera.position.set(0, 0, 7.2);
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const camera = new PerspectiveCamera(30, 1, 0.05, 60);
+  camera.position.set(0, 0, 9);
 
-  const uniforms = {
-    uTime: { value: 0 }, uPointer: { value: new Vector2() }, uAmp: { value: 0.42 },
-    uA: { value: new Color("#ff5a1f") }, uB: { value: new Color("#ffb347") }, uC: { value: new Color("#3d63ff") }
+  const key = new DirectionalLight(0xffd2a8, 1.6); key.position.set(-3, 4, 5); scene.add(key);
+  const rim = new DirectionalLight(0xff7a3a, 1.2); rim.position.set(4, -2, 2); scene.add(rim);
+
+  const lens = new Group();
+  scene.add(lens);
+  const metal = new MeshStandardMaterial({ color: 0x17130f, metalness: 0.85, roughness: 0.42 });
+  const satin = new MeshStandardMaterial({ color: 0x24201c, metalness: 0.9, roughness: 0.28 });
+
+  // tubus objektívu
+  const barrel = new Mesh(new CylinderGeometry(1.62, 1.62, 1.1, 128, 1, true), metal);
+  barrel.rotation.x = Math.PI / 2; barrel.position.z = -0.55; lens.add(barrel);
+  // zaostrovací krúžok s rebrovaním
+  const grip = new Mesh(new CylinderGeometry(1.66, 1.66, 0.42, 180, 1, true), satin);
+  grip.rotation.x = Math.PI / 2; grip.position.z = -0.62; lens.add(grip);
+  for (let i = 0; i < 90; i++) {
+    const rib = new Mesh(new CylinderGeometry(0.018, 0.018, 0.42, 6), metal);
+    const a = (i / 90) * Math.PI * 2;
+    rib.position.set(Math.cos(a) * 1.675, Math.sin(a) * 1.675, -0.62); rib.rotation.x = Math.PI / 2; lens.add(rib);
+  }
+  // predný prstenec s gravírovaným nápisom
+  const face = new Mesh(new RingGeometry(1.1, 1.62, 160, 1), new MeshStandardMaterial({ map: ringTexture(), metalness: 0.55, roughness: 0.5 }));
+  face.position.z = 0.0; lens.add(face);
+  const lip = new Mesh(new TorusGeometry(1.62, 0.05, 16, 160), satin); lens.add(lip);
+  const innerLip = new Mesh(new TorusGeometry(1.1, 0.03, 12, 160), satin); innerLip.position.z = -0.01; lens.add(innerLip);
+  // vnútorný tubus až ku clone
+  const inner = new Mesh(new CylinderGeometry(1.1, 1.1, 0.32, 128, 1, true), new MeshStandardMaterial({ color: 0x0a0908, metalness: 0.4, roughness: 0.8, side: DoubleSide }));
+  inner.rotation.x = Math.PI / 2; inner.position.z = -0.16; lens.add(inner);
+
+  // lamely clony
+  const bladeShape = new Shape();
+  const w = BLADE_W / 2;
+  bladeShape.moveTo(0, -w);
+  bladeShape.lineTo(BLADE_L, -w);
+  bladeShape.quadraticCurveTo(BLADE_L + 0.3, 0, BLADE_L, w);
+  bladeShape.lineTo(0, w);
+  bladeShape.quadraticCurveTo(-0.3, 0, 0, -w);
+  const bladeGeo = new ExtrudeGeometry(bladeShape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.006, bevelSegments: 1, curveSegments: 12 });
+  const bladeMat = new MeshStandardMaterial({ color: 0x0e0d0d, metalness: 0.9, roughness: 0.34 });
+  // lamely sú dlhšie ako tubus: všetko mimo vnútorného kruhu objektívu sa oreže
+  const lensInv = { value: new Matrix4() };
+  bladeMat.onBeforeCompile = shader => {
+    shader.uniforms.uLensInv = lensInv;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform mat4 uLensInv;\nvarying vec2 vLensXY;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvLensXY = (uLensInv * modelMatrix * vec4(transformed, 1.0)).xy;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vLensXY;")
+      .replace("void main() {", "void main() {\n  if (length(vLensXY) > 1.14) discard;");
   };
-  const mesh = new Mesh(new IcosahedronGeometry(1.25, 72), new ShaderMaterial({ uniforms, vertexShader, fragmentShader }));
-  scene.add(mesh);
+  const blades = [];
+  for (let i = 0; i < BLADES; i++) {
+    const phi = (i / BLADES) * Math.PI * 2;
+    const pivot = new Group();
+    pivot.position.set(PIVOT_R * Math.cos(phi), PIVOT_R * Math.sin(phi), -0.3 - i * 0.004);
+    const blade = new Mesh(bladeGeo, bladeMat);
+    pivot.add(blade);
+    lens.add(pivot);
+    blades.push({ pivot, phi });
+  }
+  // svetlo za clonou
+  const glow = new Mesh(new CircleGeometry(1.1, 96), new MeshBasicMaterial({ map: lightTexture(), transparent: true, blending: AdditiveBlending, depthWrite: false }));
+  glow.position.z = -0.7; lens.add(glow);
+  const back = new Mesh(new CircleGeometry(1.12, 64), new MeshBasicMaterial({ color: 0x050403 }));
+  back.position.z = -0.72; lens.add(back);
 
-  // na širokej obrazovke vpravo, na telefóne menší medzi popiskami a menom
-  const place = () => canvas.clientWidth / canvas.clientHeight > 1.1 ? { x: 1.35, y: 0.15, s: 1 } : { x: 0.15, y: 0.25, s: 0.62 };
-  const pointer = new Vector2(), eased = new Vector2();
-  let scroll = 0;
+  const setAperture = f => {
+    const beta = betaFor(fToRadius(f));
+    blades.forEach(b => { b.pivot.rotation.z = b.phi + Math.PI / 2 + beta; });
+  };
+
+  // rozloženie: na širokej obrazovke vpravo, na telefóne v strede nad menom
+  const place = () => canvas.clientWidth / canvas.clientHeight > 1.1 ? { x: 1.75, y: 0.15, s: 1 } : { x: 0, y: 0.35, s: 0.55 };
   const resize = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, w < 760 ? 1.5 : 1.75));
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    const l = place();
-    mesh.position.set(l.x, l.y, 0);
-    mesh.scale.setScalar(l.s);
+    const w2 = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, w2 < 760 ? 1.5 : 1.75));
+    renderer.setSize(w2, h, false);
+    camera.aspect = w2 / h; camera.updateProjectionMatrix();
   };
   resize();
   addEventListener("resize", resize);
-  addEventListener("pointermove", e => { pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); }, { passive: true });
-  addEventListener("scroll", () => { scroll = Math.min(scrollY / innerHeight, 1.2); }, { passive: true });
 
-  let visible = true, running = !reduced, last = performance.now(), t = 0;
+  let rendered = false;
+  const pointer = new Vector2(), eased = new Vector2();
+  addEventListener("pointermove", e => pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)), { passive: true });
+  let scroll = 0;
+  const onScroll = () => { scroll = Math.min(Math.max(scrollY / (innerHeight || 1), 0), 1); if (scroll < 0.9) rendered = false; };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // úvod: f/16 → f/2.8 počas 1,8 s (po načítaní stránky)
+  let introF = 16, introStart = null;
+  const introDone = () => introStart !== null && performance.now() - introStart > 1800;
+  if (window.__khIntro) introStart = performance.now();
+  else window.addEventListener("kh:intro", () => { introStart = performance.now(); }, { once: true });
+  setTimeout(() => { if (introStart === null) introStart = performance.now(); }, 3200);
+
+  let t = 0, last = performance.now(), visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-  document.addEventListener("visibilitychange", () => { last = performance.now(); });
 
   const render = () => {
-    eased.lerp(pointer, 0.05);
-    uniforms.uPointer.value.copy(eased);
-    uniforms.uTime.value = t;
-    mesh.rotation.y = t * 0.12 + eased.x * 0.35;
-    mesh.rotation.x = eased.y * 0.25 + scroll * 0.6;
+    eased.lerp(pointer, 0.06);
     const l = place();
-    mesh.position.y += (l.y + scroll * 0.9 - mesh.position.y) * 0.1;
-    mesh.scale.setScalar(l.s * (1 - scroll * 0.25));
-    canvas.style.opacity = String(Math.max(0, 1 - scroll * 0.9));
+    // clona: úvod, potom jemné "dýchanie", pri scrolle sa otvorí naplno
+    if (introStart !== null) {
+      const k = Math.min((performance.now() - introStart) / 1800, 1);
+      const e = 1 - Math.pow(1 - k, 3);
+      introF = 16 + (2.8 - 16) * e;
+    }
+    const breathe = introDone() ? Math.sin(t * 0.6) * 0.25 : 0;
+    const f = Math.max(1.4, (introF + breathe) * (1 - scroll) + 1.4 * scroll);
+    setAperture(f);
+    // objektív sa natočí ku kurzoru a pri scrolle priblíži, kamera prejde otvorom
+    lens.rotation.y = eased.x * 0.32 * (1 - scroll) + (l.x > 0 ? -0.28 : 0) * (1 - scroll);
+    lens.rotation.x = -eased.y * 0.22 * (1 - scroll);
+    lens.rotation.z = t * 0.05;
+    const s = l.s * (1 + scroll * 2.2);
+    lens.scale.setScalar(s);
+    lens.position.set(l.x * (1 - scroll), l.y * (1 - scroll), scroll * 5.2);
+    const op = Math.max(0, 1 - Math.max(0, scroll - 0.5) * 2.5);
+    canvas.style.opacity = String(op);
+    canvas.style.visibility = op === 0 ? "hidden" : "visible";
+    if (op === 0 && rendered) return;
+    rendered = true;
+    lens.updateMatrixWorld();
+    lensInv.value.copy(lens.matrixWorld).invert();
     renderer.render(scene, camera);
   };
 
-  if (!running) { t = 2.0; render(); return; }
+  if (reduced) { introF = 2.8; introStart = -1e9; render(); return; }
   const loop = now => {
     requestAnimationFrame(loop);
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

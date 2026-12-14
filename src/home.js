@@ -92,22 +92,30 @@ ScrollTrigger.create({
   }
 });
 
-/* ---------- Loader → úvod ---------- */
+/* ---------- Loader: nastavenie expozície, záblesk, úvod ---------- */
 function intro() {
   const lines = $$(".hero-title .line > span");
-  if (reduced) { document.body.classList.remove("is-loading"); return; }
+  const go = () => { window.__khIntro = true; window.dispatchEvent(new Event("kh:intro")); };
+  if (reduced) { document.body.classList.remove("is-loading"); go(); return; }
   const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
   const seen = (() => { try { return sessionStorage.getItem("kh-intro") === "1"; } catch { return false; } })();
   if (!seen) {
-    const num = $(".loader-num"), counter = { v: 0 };
-    tl.to(counter, { v: 100, duration: 1.4, ease: "power2.inOut", onUpdate: () => num.textContent = Math.round(counter.v) })
-      .to(".loader-bar span", { scaleX: 1, duration: 1.4, ease: "power2.inOut" }, 0)
-      .to(".loader", { yPercent: -100, duration: 1.0, ease: "expo.inOut" })
-      .add(() => { document.body.classList.remove("is-loading"); try { sessionStorage.setItem("kh-intro", "1"); } catch {} });
+    const stops = { f: [16, 11, 8, 5.6, 4, 2.8, 2, 1.4], s: [15, 30, 60, 125], iso: [3200, 1600, 800, 400, 200, 100] };
+    const num = $(".loader-num"), ef = $(".ex-f"), es = $(".ex-s"), ei = $(".ex-iso"), p = { v: 0 };
+    const pick = (arr, k) => arr[Math.min(arr.length - 1, Math.floor(k * arr.length))];
+    tl.to(p, { v: 1, duration: 1.5, ease: "power2.inOut", onUpdate: () => {
+        num.textContent = Math.round(p.v * 100); ef.textContent = pick(stops.f, p.v); es.textContent = pick(stops.s, p.v); ei.textContent = pick(stops.iso, p.v);
+      } })
+      .to(".loader-bar span", { scaleX: 1, duration: 1.5, ease: "power2.inOut" }, 0)
+      // spúšť: krátky záblesk ako pri fotení
+      .to(".flash", { opacity: 0.85, duration: 0.06, ease: "none" })
+      .add(() => { document.body.classList.remove("is-loading"); try { sessionStorage.setItem("kh-intro", "1"); } catch {} go(); })
+      .to(".flash", { opacity: 0, duration: 0.7, ease: "power2.out" });
   } else {
     document.body.classList.remove("is-loading");
+    go();
   }
-  tl.from(lines, { yPercent: 110, duration: 1.2, stagger: 0.08 }, seen ? 0 : "-=0.55")
+  tl.from(lines, { yPercent: 110, duration: 1.2, stagger: 0.08 }, seen ? 0 : "-=0.6")
     .from([".hero-top", ".hero-bottom"], { autoAlpha: 0, y: 16, duration: UNIT * 1.5, stagger: 0.06 }, "<0.25");
 }
 
@@ -139,98 +147,140 @@ function cursor() {
 }
 
 /* ---------- Scroll scény ---------- */
+const money = n => new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " €";
+
 function scenes() {
-  if (reduced) return;
+  if (reduced) { $(".inv-sum").textContent = money(1240); qr(); return; }
   const mm = gsap.matchMedia();
 
-  // Linky sekcií sa natiahnu zľava doprava
+  // linky sekcií sa natiahnu zľava doprava
   $$(".section-rule").forEach(r => gsap.from(r, { scaleX: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: r, start: "top 90%" } }));
 
-  // Nadpisy a bloky textu
-  ScrollTrigger.batch(".display, .case-info, .service-body, .service-list, .quote-card, .logos li, .faq-list details, .faq-side > *, .cta-meta, .cta .btn", {
+  // bloky textu a nadpisy
+  ScrollTrigger.batch(".display, .story-step, .story-links, .chapter-meta > div, .service-body, .service-list, .quote-card, .faq-list details, .faq-side > *, .cta-meta, .cta .btn, .more-list li", {
     start: "top 88%",
     onEnter: els => gsap.from(els, { autoAlpha: 0, y: 40, duration: UNIT * 1.5, ease: EASE, stagger: 0.06, overwrite: true })
   });
 
-  // Hero: 3D objekt a titulok pri odchode odplávajú
+  // hero: meno pri odchode odpláva
   gsap.to(".hero-title", { yPercent: -18, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
-  // Projekty: obrázok sa jemne posúva voči rámu (parallax) a rám sa otvorí
-  $$(".case").forEach(c => {
-    const media = $(".case-media", c), img = $("img", c);
-    gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.from(media, { clipPath: "inset(12% 8% 12% 8% round 8px)", duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 82%" } });
+  // kapitoly: veľký názov vyjde zdola, zariadenia sa otvoria a jemne posúvajú
+  $$(".chapter").forEach(ch => {
+    gsap.from($(".chapter-title", ch), { yPercent: 40, autoAlpha: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: ch, start: "top 80%" } });
+    gsap.from($(".chapter-line", ch), { autoAlpha: 0, y: 20, duration: UNIT * 1.5, ease: EASE, scrollTrigger: { trigger: ch, start: "top 75%" } });
+    $$(".device, .stage", ch).forEach(d => {
+      gsap.from(d, { clipPath: "inset(10% 6% 10% 6% round 10px)", y: 60, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: d, start: "top 88%" } });
+    });
   });
 
-  // Archív: karty na valci, scroll ich otáča
-  mm.add("(min-width: 761px)", () => {
-    const ring = $(".ring"), cards = $$(".ring-card");
-    const n = cards.length;
-    const layout = () => {
-      // polomer, pri ktorom sa karty dotýkajú hranami, plus medzera
-      const radius = Math.round((ring.offsetWidth / 2) / Math.tan(Math.PI / n) + 40);
-      cards.forEach((card, i) => { card.style.transform = `rotateY(${i * (360 / n)}deg) translateZ(${radius}px)`; });
-      gsap.set(ring, { z: -radius });
+  // LASERO: laser vypaľuje motív podľa scrollu
+  const stage = $(".stage--laser");
+  if (stage) {
+    const path = $(".engrave-path", stage), svg = $(".engrave", stage), head = $(".laser-head", stage), readout = $(".laser-readout", stage);
+    const len = path.getTotalLength();
+    gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+    const state = { p: 0 };
+    const moveHead = () => {
+      const pt = path.getPointAtLength(state.p * len);
+      const sr = svg.getBoundingClientRect(), st = stage.getBoundingClientRect();
+      const scale = Math.min(sr.width / 400, sr.height / 260);
+      const ox = sr.left - st.left + (sr.width - 400 * scale) / 2, oy = sr.top - st.top + (sr.height - 260 * scale) / 2;
+      gsap.set(head, { x: ox + pt.x * scale, y: oy + pt.y * scale, autoAlpha: state.p > 0.002 && state.p < 0.998 ? 1 : 0 });
+      readout.textContent = Math.round(state.p * 100) + " %";
     };
-    layout();
-    addEventListener("resize", layout);
-    gsap.set(ring, { rotateX: -6 });
-    const spin = gsap.fromTo(ring, { rotateY: 20 }, {
-      rotateY: -250, ease: "none",
-      scrollTrigger: { trigger: ".archive", start: "top top", end: "+=140%", pin: true, scrub: 1.2, anticipatePin: 1 }
+    gsap.timeline({ scrollTrigger: { trigger: stage, start: "top 75%", end: "bottom 35%", scrub: 0.6 } })
+      .to(state, { p: 1, ease: "none", onUpdate: () => { gsap.set(path, { strokeDashoffset: len * (1 - state.p) }); moveHead(); } });
+    moveHead();
+  }
+
+  // INFINITE FILM: filmový pás sa posúva pri scrolle
+  const strip = $(".filmstrip-track");
+  if (strip) {
+    gsap.fromTo(strip, { x: () => 0 }, {
+      x: () => -(strip.scrollWidth - innerWidth), ease: "none",
+      scrollTrigger: { trigger: ".filmstrip", start: "top bottom", end: "bottom top", scrub: 0.8, invalidateOnRefresh: true }
     });
-    return () => { removeEventListener("resize", layout); spin.scrollTrigger?.kill(); };
+  }
+
+  // NAČAS: faktúra sa vystaví, príde platba cez QR a stav sa zmení na Uhradená
+  const inv = $(".stage--invoice");
+  if (inv) {
+    qr();
+    const sum = { v: 0 }, sumEl = $(".inv-sum", inv);
+    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: inv, start: "top 75%", end: "bottom 40%", scrub: 0.6 } })
+      .from($$(".inv-head, .inv-row", inv), { autoAlpha: 0, y: 14, stagger: 0.12 })
+      .to(sum, { v: 1240, onUpdate: () => sumEl.textContent = money(Math.round(sum.v)) }, "<0.2")
+      .from($$(".qr rect", inv), { autoAlpha: 0, stagger: { each: 0.004, from: "random" } }, ">-0.1")
+      .to($(".st-wait", inv), { autoAlpha: 0 })
+      .to($(".st-paid", inv), { autoAlpha: 1 }, "<")
+      .to($(".inv-stamp", inv), { autoAlpha: 1, scale: 1, rotate: 0, ease: "back.out(2)" }, "<");
+  }
+
+  // ďalšie projekty: náhľad pri kurzore
+  const preview = $(".more-preview"), pimg = $(".more-preview img");
+  if (preview && finePointer) {
+    const px = gsap.quickTo(preview, "x", { duration: 0.5, ease: EASE }), py = gsap.quickTo(preview, "y", { duration: 0.5, ease: EASE });
+    $$(".more-list a").forEach(a => {
+      a.addEventListener("pointerenter", () => { pimg.src = a.dataset.preview; gsap.to(preview, { autoAlpha: 1, scale: 1, duration: UNIT * 0.6 }); });
+      a.addEventListener("pointerleave", () => gsap.to(preview, { autoAlpha: 0, scale: 0.92, duration: UNIT * 0.5 }));
+      a.addEventListener("pointermove", e => { px(e.clientX + 24); py(e.clientY - 120); });
+    });
+  }
+
+  // FOTOGRAFIE: na počítači sa galéria posúva do strany, kým sekcia stojí
+  mm.add("(min-width: 761px)", () => {
+    const track = $(".photo-track");
+    const tween = gsap.to(track, {
+      x: () => -(track.scrollWidth - innerWidth), ease: "none",
+      scrollTrigger: { trigger: ".photo-pin", start: "top top", end: () => "+=" + (track.scrollWidth - innerWidth), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 }
+    });
+    return () => tween.scrollTrigger?.kill();
   });
 
   // O mne: bočné fotky sa rozvinú do vejára
   gsap.timeline({ scrollTrigger: { trigger: ".photo-stack", start: "top 80%", end: "center 45%", scrub: 1 } })
-    .fromTo(".photo--l", { xPercent: -50, rotate: 0 }, { xPercent: -112, rotate: -7, ease: "none" }, 0)
-    .fromTo(".photo--r", { xPercent: -50, rotate: 0 }, { xPercent: 12, rotate: 7, ease: "none" }, 0)
-    .from(".photo--main", { scale: 0.88, ease: "none" }, 0);
+    .fromTo(".pstack--l", { xPercent: -50, rotate: 0 }, { xPercent: -112, rotate: -7, ease: "none" }, 0)
+    .fromTo(".pstack--r", { xPercent: -50, rotate: 0 }, { xPercent: 12, rotate: 7, ease: "none" }, 0)
+    .from(".pstack--main", { scale: 0.88, ease: "none" }, 0);
 
-  // Služby: 3D motion grafika sa poskladá pri scrolle
-  const art = (sel, build) => {
-    const el = $(sel); if (!el) return;
-    build(gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: el, start: "top 85%", end: "center 40%", scrub: 1 } }), el);
-  };
-  art(".art-rings", (tl, el) => {
-    const [a, b, c] = $$("i", el);
-    tl.fromTo(a, { rotateX: 72, rotateY: 18 }, { rotateX: 0, rotateY: 0 }, 0)
-      .fromTo(b, { rotateY: 78, rotateX: -12 }, { rotateY: 0, rotateX: 0 }, 0)
-      .fromTo(c, { rotateX: -66, rotateZ: 40 }, { rotateX: 0, rotateZ: 0 }, 0)
-      .from($("b", el), { scale: 0 }, 0.7);
+  // Služby: vizuály, ktoré ukazujú samotnú prácu
+  const art = (sel, build) => { const el = $(sel); if (el) build(gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: el, start: "top 85%", end: "center 45%", scrub: 0.8 } }), el); };
+  art(".art-viewfinder", (tl, el) => {
+    tl.fromTo($(".vf-frame", el), { inset: "4%" }, { inset: "12%" }, 0)
+      .fromTo($(".vf-af", el), { scale: 1.8, borderColor: "rgba(239,233,220,.9)" }, { scale: 1, borderColor: "#ff5a1f" }, 0)
+      .fromTo($(".vf-meter i", el), { left: "8%" }, { left: "50%" }, 0)
+      .from(el, { filter: "blur(6px)" }, 0);
   });
-  art(".art-layers", (tl, el) => {
-    const [a, b, c] = $$("i", el);
-    gsap.set(el.children, { xPercent: -50, yPercent: -50, rotateX: 58, rotateZ: -42 });
-    tl.fromTo(a, { z: 0, y: 0 }, { z: -70, y: 46 }, 0)
-      .fromTo(b, { z: 0, autoAlpha: 0.4 }, { z: 0, autoAlpha: 1 }, 0)
-      .fromTo(c, { z: 0, y: 0 }, { z: 70, y: -46 }, 0);
+  art(".art-wire", (tl, el) => {
+    const from = [{ x: -60, y: -40, r: -8 }, { x: -90, y: 30, r: 6 }, { x: 80, y: -30, r: 10 }, { x: -40, y: 70, r: -12 }, { x: 20, y: 90, r: 8 }, { x: 70, y: 60, r: -6 }];
+    $$("i", el).forEach((b, i) => tl.from(b, { x: from[i].x, y: from[i].y, rotate: from[i].r, autoAlpha: 0.15 }, i * 0.05));
   });
-  art(".art-code", (tl, el) => {
-    const bars = $$("i", el);
-    const w = () => el.offsetWidth;
-    // cieľ: "<" vľavo, "/" v strede, ">" vpravo
-    const target = [
-      { x: -0.34, y: -0.09, r: -35 }, { x: -0.34, y: 0.09, r: 35 },
-      { x: 0.34, y: -0.09, r: 35 }, { x: 0.34, y: 0.09, r: -35 },
-      { x: 0, y: 0, r: -64 }
-    ];
-    const start = [
-      { x: -0.5, y: -0.4, r: 80 }, { x: -0.1, y: 0.45, r: -120 },
-      { x: 0.45, y: -0.42, r: -70 }, { x: 0.2, y: 0.5, r: 140 },
-      { x: 0, y: -0.55, r: 20 }
-    ];
-    bars.forEach((bar, i) => {
-      gsap.set(bar, { xPercent: -50, yPercent: -50 });
-      tl.fromTo(bar,
-        { x: () => start[i].x * w(), y: () => start[i].y * 300, rotate: start[i].r, autoAlpha: 0.25 },
-        { x: () => target[i].x * w() * 0.62, y: () => target[i].y * 300, rotate: target[i].r, autoAlpha: 1 }, 0);
-    });
+  art(".art-browser", (tl, el) => {
+    tl.from($$(".br-code i", el), { scaleX: 0, stagger: 0.12 })
+      .to($(".br-code", el), { autoAlpha: 0.25 })
+      .fromTo($(".br-ui", el), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0 }, "<");
   });
 
-  // CTA nadpis sa priblíži
+  // výzva sa priblíži
   gsap.from(".cta h2", { scale: 0.9, ease: "none", scrollTrigger: { trigger: ".cta", start: "top bottom", end: "center center", scrub: true } });
+}
+
+// QR kód faktúry (ilustračný vzor, nie skutočná platba)
+function qr() {
+  const svg = $(".qr"); if (!svg || svg.childElementCount) return;
+  const n = 21, ns = "http://www.w3.org/2000/svg";
+  let seed = 142;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const finder = (x, y) => (x >= 0 && x < 7 && y >= 0 && y < 7) && (x === 0 || x === 6 || y === 0 || y === 6 || (x > 1 && x < 5 && y > 1 && y < 5));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+    const on = inFinder ? finder(x % 14, y % 14) || finder(x - 14, y) || finder(x, y - 14) : rnd() > 0.52;
+    if (!on) continue;
+    const r = document.createElementNS(ns, "rect");
+    r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 1); r.setAttribute("height", 1); r.setAttribute("fill", "#172033");
+    svg.append(r);
+  }
 }
 
 /* ---------- Referencie ---------- */
