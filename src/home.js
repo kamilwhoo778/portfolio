@@ -169,8 +169,12 @@ function scenes() {
   $$(".chapter").forEach(ch => {
     gsap.from($(".chapter-title", ch), { yPercent: 40, autoAlpha: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: ch, start: "top 80%" } });
     gsap.from($(".chapter-line", ch), { autoAlpha: 0, y: 20, duration: UNIT * 1.5, ease: EASE, scrollTrigger: { trigger: ch, start: "top 75%" } });
-    $$(".device, .stage", ch).forEach(d => {
+    $$(".stage", ch).forEach(d => {
       gsap.from(d, { clipPath: "inset(10% 6% 10% 6% round 10px)", y: 60, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: d, start: "top 88%" } });
+    });
+    // zariadenia prídu z hĺbky ako pri produktovom zábere
+    $$(".device", ch).forEach(d => {
+      gsap.from(d, { y: 90, rotateX: 14, scale: 0.94, autoAlpha: 0, transformPerspective: 1400, transformOrigin: "50% 100%", duration: 1.5, ease: "expo.out", scrollTrigger: { trigger: d, start: "top 90%" } });
     });
   });
 
@@ -189,9 +193,33 @@ function scenes() {
       gsap.set(head, { x: ox + pt.x * scale, y: oy + pt.y * scale, autoAlpha: state.p > 0.002 && state.p < 0.998 ? 1 : 0 });
       readout.textContent = Math.round(state.p * 100) + " %";
     };
+    const halo = $(".engrave-halo", stage);
+    gsap.set(halo, { strokeDasharray: len, strokeDashoffset: len });
+    // dym: čiastočky vznikajú pri hlave lasera, keď sa hýbe, a stúpajú hore
+    const smoke = $(".smoke", stage), sctx = smoke.getContext("2d"), parts = [];
+    let headX = 0, headY = 0, lastP = 0, onScreen = false;
+    const sizeSmoke = () => { const r = stage.getBoundingClientRect(); smoke.width = r.width; smoke.height = r.height; };
+    sizeSmoke(); addEventListener("resize", sizeSmoke);
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stage);
+    gsap.ticker.add((time, dt) => {
+      if (!onScreen) return;
+      const moving = Math.abs(state.p - lastP) > 0.0005 && state.p > 0.002 && state.p < 0.998; lastP = state.p;
+      if (moving) for (let i = 0; i < 3; i++) parts.push({ x: headX + (Math.random() - 0.5) * 6, y: headY, vx: (Math.random() - 0.5) * 0.3, vy: -0.4 - Math.random() * 0.6, r: 3 + Math.random() * 4, a: 0.35 });
+      sctx.clearRect(0, 0, smoke.width, smoke.height);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const q = parts[i];
+        q.x += q.vx + Math.sin((time + i) * 2) * 0.15; q.y += q.vy; q.r += 0.25; q.a *= 0.965;
+        if (q.a < 0.01) { parts.splice(i, 1); continue; }
+        const g = sctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r);
+        g.addColorStop(0, `rgba(235,225,210,${q.a})`); g.addColorStop(1, "rgba(235,225,210,0)");
+        sctx.fillStyle = g; sctx.beginPath(); sctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); sctx.fill();
+      }
+    });
+    const origMove = moveHead;
+    const track = () => { origMove(); headX = gsap.getProperty(head, "x"); headY = gsap.getProperty(head, "y"); };
     gsap.timeline({ scrollTrigger: { trigger: stage, start: "top 75%", end: "bottom 35%", scrub: 0.6 } })
-      .to(state, { p: 1, ease: "none", onUpdate: () => { gsap.set(path, { strokeDashoffset: len * (1 - state.p) }); moveHead(); } });
-    moveHead();
+      .to(state, { p: 1, ease: "none", onUpdate: () => { gsap.set([path, halo], { strokeDashoffset: len * (1 - state.p) }); track(); } });
+    track();
   }
 
   // INFINITE FILM: filmový pás sa posúva pri scrolle
@@ -214,7 +242,7 @@ function scenes() {
       .from($$(".qr rect", inv), { autoAlpha: 0, stagger: { each: 0.004, from: "random" } }, ">-0.1")
       .to($(".st-wait", inv), { autoAlpha: 0 })
       .to($(".st-paid", inv), { autoAlpha: 1 }, "<")
-      .to($(".inv-stamp", inv), { autoAlpha: 1, scale: 1, rotate: 0, ease: "back.out(2)" }, "<");
+      .to($(".inv-stamp", inv), { autoAlpha: 1, scale: 1, rotate: -14, ease: "power4.in" }, "<");
   }
 
   // ďalšie projekty: náhľad pri kurzore
@@ -250,7 +278,8 @@ function scenes() {
     tl.fromTo($(".vf-frame", el), { inset: "4%" }, { inset: "12%" }, 0)
       .fromTo($(".vf-af", el), { scale: 1.8, borderColor: "rgba(239,233,220,.9)" }, { scale: 1, borderColor: "#ff5a1f" }, 0)
       .fromTo($(".vf-meter i", el), { left: "8%" }, { left: "50%" }, 0)
-      .from(el, { filter: "blur(6px)" }, 0);
+      // fotka v hľadáčiku sa zaostrí
+      .fromTo($(".vf-photo", el), { filter: "blur(9px) saturate(.9)", scale: 1.08 }, { filter: "blur(0px) saturate(.9)", scale: 1 }, 0);
   });
   art(".art-wire", (tl, el) => {
     const from = [{ x: -60, y: -40, r: -8 }, { x: -90, y: 30, r: 6 }, { x: 80, y: -30, r: 10 }, { x: -40, y: 70, r: -12 }, { x: 20, y: 90, r: 8 }, { x: 70, y: 60, r: -6 }];

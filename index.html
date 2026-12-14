@@ -92,13 +92,19 @@
             <figure class="stage stage--laser" aria-label="Animace: laser vypaluje motiv do dřeva">
               <div class="wood"></div>
               <svg class="engrave" viewBox="0 0 400 260" aria-hidden="true">
-                <path class="engrave-path" d="M40 200 L120 95 L165 150 L215 70 L300 200 Z M215 70 L238 104 M262 58 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 M60 222 H340" />
+                <defs>
+                  <filter id="burn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+                  <filter id="scorch" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>
+                </defs>
+                <path class="engrave-halo" d="M40 200 L120 95 L165 150 L215 70 L300 200 Z M215 70 L238 104 M262 58 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 M60 222 H340" filter="url(#scorch)" />
+                <path class="engrave-path" d="M40 200 L120 95 L165 150 L215 70 L300 200 Z M215 70 L238 104 M262 58 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 M60 222 H340" filter="url(#burn)" />
               </svg>
+              <canvas class="smoke" aria-hidden="true"></canvas>
               <span class="laser-head" aria-hidden="true"><i></i></span>
               <figcaption class="stage-cap"><span data-cs="Prompt → návrh → parametry → export" data-en="Prompt → design → settings → export">Prompt → návrh → parametry → export</span><b class="laser-readout">0 %</b></figcaption>
             </figure>
-            <figure class="device device--browser" data-cursor="Lasero" data-cursor-en="Lasero"><div class="device-bar"><i></i><i></i><i></i><span>lasero.net</span></div><img src="assets/work/lasero-landing.webp" alt="Lasero: úvodní stránka Od nápadu k hotovému výrobku." width="1440" height="900" loading="lazy" decoding="async" /></figure>
-            <figure class="device device--browser device--small"><div class="device-bar"><i></i><i></i><i></i><span>lasero.net</span></div><img src="assets/work/lasero-detail.webp" alt="Lasero: detail rozhraní." width="756" height="487" loading="lazy" decoding="async" /></figure>
+            <figure class="device device--browser device--laptop" data-cursor="Lasero" data-cursor-en="Lasero"><div class="device-bar"><i></i><i></i><i></i><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M2.5 5.5h7v5h-7z"/></svg>lasero.net</span></div><img src="assets/work/lasero-landing.webp" alt="Lasero: úvodní stránka Od nápadu k hotovému výrobku." width="1440" height="900" loading="lazy" decoding="async" /></figure>
+            <figure class="device device--browser device--small"><div class="device-bar"><i></i><i></i><i></i><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M2.5 5.5h7v5h-7z"/></svg>lasero.net</span></div><img src="assets/work/lasero-detail.webp" alt="Lasero: detail rozhraní." width="756" height="487" loading="lazy" decoding="async" /></figure>
           </div>
         </div>
       </section>
@@ -119,12 +125,12 @@
         <!-- Motion: filmový pás, každé políčko je stejná fotka v jiném filmovém vzhledu -->
         <div class="filmstrip" aria-label="Animace: stejná fotografie v různých filmových vzhledech">
           <div class="filmstrip-track">
-            <figure class="frame f1"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Arden 400</figcaption></figure>
-            <figure class="frame f2"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Selene 800</figcaption></figure>
-            <figure class="frame f3"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Nival 3200</figcaption></figure>
-            <figure class="frame f4"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Brenne 400</figcaption></figure>
-            <figure class="frame f5"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Alba 400</figcaption></figure>
-            <figure class="frame f6"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Tindra 200</figcaption></figure>
+            <figure class="frame f1" data-edge="KH 400  ▸ 12"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Arden 400</figcaption></figure>
+            <figure class="frame f2" data-edge="KH 400  ▸ 12A"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Selene 800</figcaption></figure>
+            <figure class="frame f3" data-edge="KH 400  ▸ 13"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Nival 3200</figcaption></figure>
+            <figure class="frame f4" data-edge="KH 400  ▸ 13A"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Brenne 400</figcaption></figure>
+            <figure class="frame f5" data-edge="KH 400  ▸ 14"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Alba 400</figcaption></figure>
+            <figure class="frame f6" data-edge="KH 400  ▸ 14A"><img src="assets/work/film-sample.webp" alt="" loading="lazy" /><figcaption>Tindra 200</figcaption></figure>
           </div>
         </div>
         <div class="chapter-body">
@@ -135,9 +141,9 @@
             <div class="story-links"><a class="btn" href="https://filmm.pages.dev" target="_blank" rel="noopener noreferrer"><span data-cs="Vyzkoušet" data-en="Try it">Vyzkoušet</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a></div>
           </div>
           <div class="showcase">
-            <figure class="device device--browser" data-cursor="Vyzkoušet" data-cursor-en="Try it"><div class="device-bar"><i></i><i></i><i></i><span>filmm.pages.dev</span></div><img src="assets/work/film-intro.webp" alt="Infinite Film: úvod s 3D filmovou kazetou." width="1440" height="900" loading="lazy" decoding="async" /></figure>
+            <figure class="device device--browser device--laptop" data-cursor="Vyzkoušet" data-cursor-en="Try it"><div class="device-bar"><i></i><i></i><i></i><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M2.5 5.5h7v5h-7z"/></svg>filmm.pages.dev</span></div><img src="assets/work/film-intro.webp" alt="Infinite Film: úvod s 3D filmovou kazetou." width="1440" height="900" loading="lazy" decoding="async" /></figure>
             <div class="device-row">
-              <figure class="device device--browser"><div class="device-bar"><i></i><i></i><i></i><span>Arden 400</span></div><img src="assets/work/film-look1.webp" alt="Infinite Film: fotka s filmovým rámečkem Arden 400." width="1440" height="900" loading="lazy" decoding="async" /></figure>
+              <figure class="device device--browser"><div class="device-bar"><i></i><i></i><i></i><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M2.5 5.5h7v5h-7z"/></svg>Arden 400</span></div><img src="assets/work/film-look1.webp" alt="Infinite Film: fotka s filmovým rámečkem Arden 400." width="1440" height="900" loading="lazy" decoding="async" /></figure>
               <figure class="device device--phone"><img src="assets/work/film-phone-look.webp" alt="Infinite Film na telefonu." width="780" height="1688" loading="lazy" decoding="async" /></figure>
             </div>
           </div>
@@ -173,13 +179,13 @@
                 <div class="inv-row"><span data-cs="Webová stránka" data-en="Website">Webová stránka</span><span>280,00 €</span></div>
                 <div class="inv-total"><span data-cs="K úhradě" data-en="Total due">K úhradě</span><b class="inv-sum">0,00 €</b></div>
                 <div class="inv-pay"><svg class="qr" viewBox="0 0 21 21" aria-hidden="true" shape-rendering="crispEdges"></svg><span class="inv-status"><i class="st-wait" data-cs="Čeká na úhradu" data-en="Awaiting payment">Čeká na úhradu</i><i class="st-paid" data-cs="Uhrazená" data-en="Paid">Uhrazená</i></span></div>
-                <span class="inv-stamp" aria-hidden="true">✓</span>
+                <span class="inv-stamp" aria-hidden="true" data-cs="Uhrazeno" data-en="Paid">Uhrazeno</span>
               </div>
               <figcaption class="stage-cap"><span data-cs="Vystavit → poslat → zaplaceno" data-en="Issue → send → paid">Vystavit → poslat → zaplaceno</span></figcaption>
             </figure>
-            <figure class="device device--browser" data-cursor="Načas" data-cursor-en="Načas"><div class="device-bar"><i></i><i></i><i></i><span>nacas.pages.dev</span></div><img src="assets/work/nacas-overview.webp" alt="Načas: přehled příjmů, odvodů a posledních faktur." width="1440" height="940" loading="lazy" decoding="async" /></figure>
+            <figure class="device device--browser device--laptop" data-cursor="Načas" data-cursor-en="Načas"><div class="device-bar"><i></i><i></i><i></i><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M2.5 5.5h7v5h-7z"/></svg>nacas.pages.dev</span></div><img src="assets/work/nacas-overview.webp" alt="Načas: přehled příjmů, odvodů a posledních faktur." width="1440" height="940" loading="lazy" decoding="async" /></figure>
             <div class="device-row">
-              <figure class="device device--browser"><div class="device-bar"><i></i><i></i><i></i><span>nacas.pages.dev</span></div><img src="assets/work/nacas-editor.webp" alt="Načas: úprava faktury s živým náhledem a QR platbou." width="1440" height="940" loading="lazy" decoding="async" /></figure>
+              <figure class="device device--browser"><div class="device-bar"><i></i><i></i><i></i><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M2.5 5.5h7v5h-7z"/></svg>nacas.pages.dev</span></div><img src="assets/work/nacas-editor.webp" alt="Načas: úprava faktury s živým náhledem a QR platbou." width="1440" height="940" loading="lazy" decoding="async" /></figure>
               <figure class="device device--phone"><img src="assets/work/nacas-phone-list.webp" alt="Načas na telefonu: seznam faktur se stavy." width="390" height="844" loading="lazy" decoding="async" /></figure>
             </div>
           </div>
@@ -230,6 +236,7 @@
 
         <div class="service">
           <div class="service-art art-viewfinder" aria-hidden="true">
+            <img class="vf-photo" src="assets/work/film-sample.webp" alt="" loading="lazy" />
             <span class="vf-frame"><i></i><i></i><i></i><i></i></span>
             <span class="vf-af"></span>
             <span class="vf-meter"><i></i></span>

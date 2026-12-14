@@ -140,13 +140,24 @@ body:not(.is-loading) .loader{display:none}
 /* Zariadenia (rámy pre screenshoty) */
 .device{border-radius:10px;overflow:hidden;background:var(--bg-3);box-shadow:0 40px 80px -40px rgba(0,0,0,.9),0 0 0 1px rgba(239,233,220,.08)}
 .device img{width:100%;height:auto}
-.device-bar{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:#221a17;font-size:12px;color:var(--muted)}
-.device-bar i{width:9px;height:9px;border-radius:50%;background:rgba(239,233,220,.16)}
-.device-bar span{margin:0 auto;padding-right:40px}
+.device-bar{position:relative;display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;background:linear-gradient(#2b2522,#221d1a);border-bottom:1px solid rgba(0,0,0,.5);font-size:12px;color:#c9c1b5}
+.device-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.device-bar i:nth-child(2){background:#febc2e}.device-bar i:nth-child(3){background:#28c840}
+.device-bar span{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:22px;padding:0 14px;min-width:38%;justify-content:center;border-radius:6px;background:rgba(255,255,255,.07)}
+.device-bar span svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.3;opacity:.7}
+/* MacBook: rám displeja, kamera a hliníková základňa */
+.device--laptop{overflow:visible;padding:clamp(8px,1vw,14px) clamp(8px,1vw,14px) clamp(10px,1.2vw,16px);border-radius:16px 16px 8px 8px;background:linear-gradient(#141414,#0b0b0b);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 90px -40px rgba(0,0,0,.95);margin-bottom:clamp(14px,1.6vw,22px)}
+.device--laptop::before{content:"";position:absolute;left:50%;top:clamp(3px,.35vw,5px);width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#1d2a30;box-shadow:inset 0 0 0 1px #2c3a40}
+.device--laptop::after{content:"";position:absolute;left:-5%;right:-5%;bottom:clamp(-14px,-1.2vw,-10px);height:clamp(10px,1.2vw,16px);border-radius:2px 2px 14px 14px;background:linear-gradient(#e2e3e6,#b7b9be 45%,#8d9095);box-shadow:0 18px 30px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.7)}
+.device--laptop .device-bar{border-radius:6px 6px 0 0}
+.device--laptop img{border-radius:0 0 4px 4px}
 .device--small{width:72%;justify-self:end}
 .device-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.36fr);gap:clamp(14px,1.6vw,24px);align-items:end}
-.device--phone{border-radius:28px;padding:8px;background:#0b0908;box-shadow:0 40px 80px -40px rgba(0,0,0,.9),0 0 0 1px rgba(239,233,220,.12)}
-.device--phone img{border-radius:21px}
+/* iPhone: titánový rám, Dynamic Island, bočné tlačidlá */
+.device--phone{position:relative;overflow:visible;border-radius:clamp(26px,3vw,40px);padding:clamp(6px,.7vw,9px);background:#0a0a0a;box-shadow:0 0 0 2px #3a3735,0 0 0 3px #1a1918,0 40px 80px -40px rgba(0,0,0,.95)}
+.device--phone img{border-radius:clamp(21px,2.4vw,32px)}
+.device--phone::before{content:"";position:absolute;left:50%;top:clamp(12px,1.3vw,18px);width:30%;height:clamp(14px,1.6vw,22px);transform:translateX(-50%);border-radius:999px;background:#000;z-index:2}
+.device--phone::after{content:"";position:absolute;right:-4px;top:22%;width:3px;height:16%;border-radius:0 3px 3px 0;background:#2b2927}
 @media (max-width:600px){.device-row{grid-template-columns:1fr .55fr}.device--small{width:100%}}
 
 /* Javisko: motion grafika projektu */
@@ -161,15 +172,19 @@ body:not(.is-loading) .loader{display:none}
   linear-gradient(180deg,#c48a52,#a86c38 55%,#8d5528)}
 .wood::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 50%,rgba(20,8,2,.45))}
 .engrave{position:absolute;inset:8% 12% 16%;width:76%;height:76%;overflow:visible}
-.engrave-path{fill:none;stroke:#2a1205;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px rgba(255,140,60,.55))}
+.wood::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .24 0 0 0 0 .1 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");background-size:cover}
+.engrave-path{fill:none;stroke:#241005;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.engrave-halo{fill:none;stroke:rgba(90,38,10,.55);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.smoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .laser-head{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .laser-head i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#fff3d6;box-shadow:0 0 12px 4px rgba(255,120,40,.95),0 0 40px 14px rgba(255,90,31,.55)}
-.laser-head::before{content:"";position:absolute;left:-1px;bottom:0;width:2px;height:900px;background:linear-gradient(0deg,rgba(255,120,60,.9),rgba(255,120,60,0) 70%);opacity:.6}
+.laser-head::before{content:"";position:absolute;left:-1.5px;bottom:4px;width:3px;height:900px;background:linear-gradient(0deg,rgba(255,170,110,.95),rgba(255,90,31,.35) 25%,rgba(255,90,31,0) 75%);filter:blur(.6px)}
+.laser-head::after{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,140,.55),rgba(255,90,31,0) 70%)}
 
 /* Infinite Film: filmový pás */
-.filmstrip{margin:0 calc(-1*var(--pad)) clamp(48px,8vh,96px);padding:22px 0;background:#0a0807;overflow:hidden;position:relative}
-.filmstrip::before,.filmstrip::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,transparent 0 10px,#efe9dc 10px 22px,transparent 22px 34px);opacity:.85;-webkit-mask:linear-gradient(#000,#000);border-radius:2px}
-.filmstrip::before{top:4px}.filmstrip::after{bottom:4px}
+.filmstrip{margin:0 calc(-1*var(--pad)) clamp(48px,8vh,96px);padding:46px 0;background:linear-gradient(180deg,#2a170c,#1c0f08 50%,#2a170c);overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(255,170,90,.06),0 30px 60px -30px rgba(0,0,0,.9)}
+.filmstrip::before,.filmstrip::after{content:"";position:absolute;left:0;right:0;height:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16'%3E%3Crect x='6' y='1' width='14' height='14' rx='3' fill='%23efe3cf'/%3E%3C/svg%3E");background-repeat:repeat-x;opacity:.9}
+.filmstrip::before{top:9px}.filmstrip::after{bottom:9px}
 .filmstrip-track{display:flex;gap:14px;width:max-content;padding:0 var(--pad)}
 .frame{position:relative;width:clamp(260px,30vw,460px);aspect-ratio:3/2;overflow:hidden;border-radius:2px}
 .frame img{width:100%;height:100%;object-fit:cover}
@@ -180,11 +195,15 @@ body:not(.is-loading) .loader{display:none}
 .f4 img{filter:grayscale(1) contrast(1.1) sepia(.35)}
 .f5 img{filter:saturate(1.35) contrast(1.12) hue-rotate(6deg)}
 .f6 img{filter:saturate(.7) sepia(.3) contrast(.9) brightness(1.05)}
-.frame::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
+.frame{overflow:visible}
+.frame img{border-radius:3px}
+.frame::after{content:"";position:absolute;inset:0;border-radius:3px;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
+.frame::before{content:attr(data-edge);position:absolute;left:4px;top:-17px;font-size:10px;font-weight:600;letter-spacing:.12em;color:#ff9a4a;opacity:.8;white-space:nowrap}
+.f1::after,.f5::after{background:radial-gradient(60% 80% at 0% 30%,rgba(255,120,40,.55),transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.45))}
 
 /* Načas: faktúra */
-.stage--invoice{background:linear-gradient(160deg,#1b2346,#101425 70%);display:grid;place-items:center}
-.invoice{position:relative;width:min(78%,440px);background:#fbfaf7;color:#172033;border-radius:10px;padding:clamp(18px,2.4vw,28px);display:grid;gap:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);font-size:clamp(12px,1vw,14px)}
+.stage--invoice{background:radial-gradient(80% 90% at 30% 20%,#25306a,#121730 60%,#0b0e1d);display:grid;place-items:center;perspective:1400px}
+.invoice{position:relative;width:min(72%,430px);background:#fbfaf6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");color:#172033;border-radius:4px;padding:clamp(18px,2.4vw,28px);display:grid;gap:12px;font-size:clamp(12px,1vw,14px);transform:rotateX(10deg) rotateZ(-2.5deg);box-shadow:0 1px 1px rgba(0,0,0,.15),0 12px 20px -8px rgba(0,0,0,.45),0 50px 80px -30px rgba(0,0,0,.75)}
 .inv-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid #e4e8ef}
 .inv-head b{font-size:clamp(18px,1.8vw,24px);font-weight:600;letter-spacing:-.02em}
 .inv-head span,.inv-row span:last-child{font-variant-numeric:tabular-nums;color:#667085}
@@ -197,7 +216,7 @@ body:not(.is-loading) .loader{display:none}
 .inv-status i{grid-area:1/1;font-style:normal;padding:5px 10px;border-radius:999px;justify-self:end}
 .st-wait{background:#fff1dc;color:#a65c00}
 .st-paid{background:#e3f4ec;color:#087a55;opacity:0}
-.inv-stamp{position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#087a55;color:#fff;font-size:30px;font-weight:700;opacity:0;transform:scale(.4) rotate(-20deg);box-shadow:0 10px 30px -8px rgba(8,122,85,.8)}
+.inv-stamp{position:absolute;right:8%;top:38%;padding:6px 14px;border:3px double rgba(8,122,85,.85);border-radius:6px;color:rgba(8,122,85,.9);font-size:clamp(16px,1.8vw,24px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:0;transform:scale(1.6) rotate(-14deg);mix-blend-mode:multiply;filter:url(#burn) contrast(1.1)}
 
 /* Ďalšie projekty */
 .more{padding:clamp(40px,8vh,100px) var(--pad) clamp(80px,12vh,140px);position:relative}
@@ -248,7 +267,9 @@ body:not(.is-loading) .loader{display:none}
 .service-art{position:relative;height:clamp(240px,24vw,320px);border-radius:10px;overflow:hidden;background:var(--bg-2)}
 @media (max-width:860px){.service{grid-template-columns:1fr}.service-art{order:-1}.section-head--split{flex-direction:column-reverse}}
 /* Fotografia: hľadáčik, zaostrenie a expozimeter */
-.art-viewfinder{background:radial-gradient(60% 70% at 55% 45%,#5a3a26,#1a1210 75%)}
+.art-viewfinder{background:#0d0a09}
+.vf-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.05)}
+.art-viewfinder::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
 .vf-frame{position:absolute;inset:12%}
 .vf-frame i{position:absolute;width:28px;height:28px;border:2px solid rgba(239,233,220,.85)}
 .vf-frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
