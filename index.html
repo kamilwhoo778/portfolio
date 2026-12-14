@@ -3,95 +3,246 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Kamil Hortík — produktový design a digitální projekty." />
-    <meta name="theme-color" content="#11110f" />
+    <meta name="description" content="Kamil Hortík — produktový design a vývoj digitálních produktů." />
+    <meta name="theme-color" content="#100c0b" />
     <title>Kamil Hortík — portfolio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="portfolio.css?v=11" />
+    <link rel="preload" href="assets/fonts/mona-sans-v1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="home.css?v=1" />
   </head>
-  <body>
-    <div class="film-matte" aria-hidden="true"></div>
-    <a class="skip-link" href="#work" data-cs="Přeskočit úvod a přejít k projektům" data-en="Skip the intro and go to projects">Přeskočit úvod a přejít k projektům</a>
+  <body class="is-loading">
+    <a class="skip-link" href="#work" data-cs="Přeskočit na projekty" data-en="Skip to projects">Přeskočit na projekty</a>
 
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="Kamil Hortík — úvod">Kamil Hortík</a>
-      <div class="header-actions">
-        <nav class="primary-nav" id="primary-nav" aria-label="Hlavní navigace">
-          <a href="#work" data-cs="Projekty" data-en="Projects">Projekty</a>
-          <a href="#contact" data-cs="Kontakt" data-en="Contact">Kontakt</a>
-        </nav>
-        <div class="language" aria-label="Jazyk">
+    <!-- Intro: krátké odpočítávání, pak se opona zvedne -->
+    <div class="loader" aria-hidden="true">
+      <div class="loader-name">Kamil Hortík</div>
+      <div class="loader-count"><span class="loader-num">0</span>%</div>
+      <div class="loader-bar"><span></span></div>
+    </div>
+
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
+
+    <header class="nav">
+      <a class="nav-brand" href="#top" aria-label="Kamil Hortík — úvod">Kamil Hortík</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="#work" data-cs="Práce" data-en="Work">Práce</a>
+        <a href="#about" data-cs="O mně" data-en="About">O mně</a>
+        <a href="#services" data-cs="Služby" data-en="Services">Služby</a>
+        <a href="#contact" data-cs="Kontakt" data-en="Contact">Kontakt</a>
+      </nav>
+      <div class="nav-side">
+        <span class="nav-time"><span class="clock">--:--</span> CET</span>
+        <div class="lang-switch" role="group" aria-label="Jazyk">
           <button class="lang is-active" type="button" data-lang="cs" aria-pressed="true">CZ</button>
           <button class="lang" type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Otevřít navigaci"><span></span><span></span></button>
       </div>
     </header>
 
     <main id="top">
-      <section class="opening" aria-labelledby="intro-title">
-        <div class="opening-scene">
-          <div class="opening-copy">
-            <p class="eyebrow" data-cs="Produktový design & vývoj" data-en="Product design & development">Produktový design & vývoj</p>
-            <h1 id="intro-title"><span class="name-line">Kamil</span><span class="name-line name-line--last">Hortík<span class="name-period">.</span></span></h1>
-            <a class="enter-link" href="#work"><span data-cs="Projekty" data-en="Selected work">Projekty</span><span class="enter-mark" aria-hidden="true">↓</span></a>
-          </div>
-          <figure class="portrait-frame">
-            <span class="portrait-light" aria-hidden="true"></span>
-            <img src="assets/profile-new.png" alt="Portrét Kamila Hortíka bez pozadí" width="1254" height="1254" fetchpriority="high" />
-          </figure>
+      <!-- 01 Hero: WebGL objekt a jméno -->
+      <section class="hero" aria-labelledby="hero-title">
+        <canvas class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-fallback" aria-hidden="true"></div>
+        <div class="hero-top">
+          <p class="hero-role" data-cs="Produktový design & vývoj" data-en="Product design & development">Produktový design & vývoj</p>
+          <p class="hero-status"><span class="dot" aria-hidden="true"></span><span data-cs="Volné kapacity od" data-en="Available from">Volné kapacity od</span> <span class="ph" data-cs="[měsíc 2027]" data-en="[month 2027]">[měsíc 2027]</span></p>
         </div>
-        <a class="opening-bottom" href="#work" aria-label="Přejít na projekty"><span class="scroll-indicator"><span></span></span></a>
+        <h1 class="hero-title" id="hero-title"><span class="line"><span>Kamil</span></span><span class="line"><span>Hortík<span class="accent">.</span></span></span></h1>
+        <div class="hero-bottom">
+          <p class="hero-lede" data-cs="Navrhuji a stavím digitální produkty od prvního nápadu po funkční aplikaci." data-en="I design and build digital products, from the first idea to a working app.">Navrhuji a stavím digitální produkty od prvního nápadu po funkční aplikaci.</p>
+          <a class="hero-scroll" href="#work"><span data-cs="Scrolluj" data-en="Scroll">Scrolluj</span><span class="hero-scroll-line" aria-hidden="true"></span></a>
+        </div>
       </section>
 
+      <!-- 02 Úvodní věta, slova se rozsvěcují při scrollu -->
+      <section class="statement" aria-label="Úvod">
+        <p class="statement-text" data-split data-cs="Pracuji s lidmi, kteří mají dobrý nápad a chtějí ho dostat k uživatelům. Spojuji produktové myšlení, design a kód, aby výsledek nejen vypadal dobře, ale i fungoval." data-en="I work with people who have a good idea and want to get it to users. I combine product thinking, design and code so the result doesn't just look good, it works.">Pracuji s lidmi, kteří mají dobrý nápad a chtějí ho dostat k uživatelům. Spojuji produktové myšlení, design a kód, aby výsledek nejen vypadal dobře, ale i fungoval.</p>
+        <span class="label label--end"><i>//</i> <span data-cs="vybrané projekty" data-en="selected work">vybrané projekty</span></span>
+      </section>
+
+      <!-- 03 Vybrané projekty -->
       <section class="work" id="work" aria-labelledby="work-title">
-        <header class="section-heading">
-          <div class="chapter-tag"><span class="chapter-number">01</span><span data-cs="PROJEKTY" data-en="SELECTED WORK">PROJEKTY</span></div>
-          <div class="work-heading-row"><h2 id="work-title" data-cs="Vybrané projekty" data-en="Selected work">Vybrané projekty</h2></div>
-        </header>
+        <h2 class="visually-hidden" id="work-title" data-cs="Vybrané projekty" data-en="Selected work">Vybrané projekty</h2>
 
-        <div class="project-grid">
-          <article class="project project--film">
-            <a class="project-link" href="https://filmm.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="Otevřít Infinite Film na nové kartě">
-              <span class="project-visual"><img src="assets/previews/film.jpg" alt="Infinite Film: upravená fotografie s profilem Portra 400 v rozhraní foto-stánku." width="1440" height="1000" loading="lazy" decoding="async" /></span>
-              <div class="project-caption"><div class="project-copy"><span class="project-meta"><span class="project-index">01</span><span class="visual-kind" data-cs="FOTOGRAFIE · FILM" data-en="PHOTOGRAPHY · FILM">FOTOGRAFIE · FILM</span></span><h3 class="project-title">Infinite Film</h3><p class="project-description" data-cs="Vraťte fotkám filmový charakter." data-en="Give forgotten photos a film-inspired look.">Vraťte fotkám filmový charakter.</p></div><span class="project-open" aria-hidden="true">↗</span></div>
-            </a>
-          </article>
+        <article class="case">
+          <div class="case-info">
+            <div class="case-head"><h3>Infinite Film</h3><span class="case-tags" data-cs="design, vývoj" data-en="design, development">design, vývoj</span></div>
+            <p class="case-desc" data-cs="Vraťte fotkám filmový charakter. Každé ťuknutí vyvolá nový filmový vzhled." data-en="Give photos a film-inspired look. Every tap develops a new look.">Vraťte fotkám filmový charakter. Každé ťuknutí vyvolá nový filmový vzhled.</p>
+            <a class="case-link" href="https://filmm.pages.dev/" target="_blank" rel="noopener noreferrer"><span data-cs="otevřít projekt" data-en="open project">otevřít projekt</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+          </div>
+          <a class="case-media" href="https://filmm.pages.dev/" target="_blank" rel="noopener noreferrer" data-cursor="Otevřít" data-cursor-en="Open" aria-label="Infinite Film, otevřít na nové kartě" style="--tint:#3a1d12">
+            <img src="assets/previews/film.jpg" alt="Infinite Film: fotografie s filmovým vzhledem v rozhraní aplikace." width="1440" height="1000" loading="lazy" decoding="async" />
+          </a>
+        </article>
 
-          <article class="project project--subsentry">
-            <a class="project-link" href="https://subsentry.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="Otevřít SubSentry na nové kartě">
-              <span class="project-visual"><img src="assets/previews/subsentry.jpg" alt="SubSentry: přehled měsíčních předplatných s grafem a opakovanými platbami." width="1440" height="1000" loading="lazy" decoding="async" /></span>
-              <div class="project-caption"><div class="project-copy"><span class="project-meta"><span class="project-index">02</span><span class="visual-kind" data-cs="SOUKROMÍ · FINANCE" data-en="PRIVACY · FINANCE">SOUKROMÍ · FINANCE</span></span><h3 class="project-title">SubSentry</h3><p class="project-description" data-cs="Přehled předplatných bez sdílení dat." data-en="A private view of recurring subscriptions.">Přehled předplatných bez sdílení dat.</p></div><span class="project-open" aria-hidden="true">↗</span></div>
-            </a>
-          </article>
+        <article class="case">
+          <div class="case-info">
+            <div class="case-head"><h3>Načas</h3><span class="case-tags" data-cs="produkt, design, vývoj" data-en="product, design, development">produkt, design, vývoj</span></div>
+            <p class="case-desc" data-cs="Fakturace pro malé firmy v Česku a na Slovensku. Od vystavení faktury k úhradě." data-en="Invoicing for small businesses in Czechia and Slovakia. From invoice to payment.">Fakturace pro malé firmy v Česku a na Slovensku. Od vystavení faktury k úhradě.</p>
+            <a class="case-link" href="work/nacas.html"><span data-cs="případová studie" data-en="case study">případová studie</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+          </div>
+          <a class="case-media" href="work/nacas.html" data-cursor="Studie" data-cursor-en="Case study" aria-label="Načas, případová studie" style="--tint:#16224a">
+            <img src="assets/previews/nacas.jpg" alt="Načas: fakturační pracovní prostor s přehledem příjmů a stavu úhrad." width="1440" height="1000" loading="lazy" decoding="async" />
+          </a>
+        </article>
 
-          <article class="project project--lasero">
-            <a class="project-link" href="https://lasero.net/" target="_blank" rel="noopener noreferrer" aria-label="Otevřít Lasero na nové kartě">
-              <span class="project-visual"><img src="assets/previews/lasero-hero.jpg" alt="Lasero landing page: Od nápadu k hotovému výrobku, s ilustrací zakladatele a výzvou k vyzkoušení." width="1440" height="1000" loading="lazy" decoding="async" /></span>
-              <div class="project-caption"><div class="project-copy"><span class="project-meta"><span class="project-index">03</span><span class="visual-kind" data-cs="AI · LASEROVÉ GRAVÍROVÁNÍ" data-en="AI · LASER ENGRAVING">AI · LASEROVÉ GRAVÍROVÁNÍ</span></span><h3 class="project-title">Lasero</h3><p class="project-description" data-cs="Od nápadu ke správným parametrům." data-en="From the first idea to the right settings.">Od nápadu ke správným parametrům.</p></div><span class="project-open" aria-hidden="true">↗</span></div>
-            </a>
-          </article>
+        <article class="case">
+          <div class="case-info">
+            <div class="case-head"><h3>Lasero</h3><span class="case-tags" data-cs="strategie, design, vývoj" data-en="strategy, design, development">strategie, design, vývoj</span></div>
+            <p class="case-desc" data-cs="AI pracovní prostor pro laserové gravírování. Od nápadu ke správným parametrům." data-en="An AI workspace for laser engraving. From the first idea to the right settings.">AI pracovní prostor pro laserové gravírování. Od nápadu ke správným parametrům.</p>
+            <a class="case-link" href="work/lasero.html"><span data-cs="případová studie" data-en="case study">případová studie</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+          </div>
+          <a class="case-media" href="work/lasero.html" data-cursor="Studie" data-cursor-en="Case study" aria-label="Lasero, případová studie" style="--tint:#3b1610">
+            <img src="assets/previews/lasero-hero.jpg" alt="Lasero: úvodní stránka s ilustrací a výzvou k vyzkoušení." width="1440" height="1000" loading="lazy" decoding="async" />
+          </a>
+        </article>
 
-          <article class="project project--nacas">
-            <a class="project-link" href="https://nacas.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="Otevřít Načas na nové kartě">
-              <span class="project-visual"><img src="assets/previews/nacas.jpg" alt="Načas: fakturační pracovní prostor s přehledem příjmů a stavu úhrad." width="1440" height="1000" loading="lazy" decoding="async" /></span>
-              <div class="project-caption"><div class="project-copy"><span class="project-meta"><span class="project-index">04</span><span class="visual-kind" data-cs="FAKTURACE · ČR A SR" data-en="INVOICING · CZ & SK">FAKTURACE · ČR A SR</span></span><h3 class="project-title">Načas</h3><p class="project-description" data-cs="Od vystavení faktury k úhradě." data-en="From invoice to payment, in one place.">Od vystavení faktury k úhradě.</p></div><span class="project-open" aria-hidden="true">↗</span></div>
-            </a>
-          </article>
+        <article class="case">
+          <div class="case-info">
+            <div class="case-head"><h3>SubSentry</h3><span class="case-tags" data-cs="design, vývoj" data-en="design, development">design, vývoj</span></div>
+            <p class="case-desc" data-cs="Přehled předplatných bez sdílení dat. Všechno zůstává v zařízení." data-en="A private view of recurring subscriptions. Everything stays on the device.">Přehled předplatných bez sdílení dat. Všechno zůstává v zařízení.</p>
+            <a class="case-link" href="work/subsentry.html"><span data-cs="případová studie" data-en="case study">případová studie</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+          </div>
+          <a class="case-media" href="work/subsentry.html" data-cursor="Studie" data-cursor-en="Case study" aria-label="SubSentry, případová studie" style="--tint:#0f2a24">
+            <img src="assets/previews/subsentry.jpg" alt="SubSentry: přehled měsíčních předplatných s grafem a opakovanými platbami." width="1440" height="1000" loading="lazy" decoding="async" />
+          </a>
+        </article>
+      </section>
+
+      <!-- 04 Archiv: 3D prstenec obrazovek -->
+      <section class="archive" id="archive" aria-labelledby="archive-title">
+        <div class="section-rule"></div>
+        <div class="section-head">
+          <span class="label"><i>//</i> <span data-cs="archiv" data-en="archives">archiv</span></span>
+          <h2 id="archive-title" class="display" data-cs="Archiv" data-en="Archives">Archiv</h2>
+        </div>
+        <div class="ring-stage">
+          <ul class="ring" aria-label="Archiv projektů">
+            <li class="ring-card"><figure><img src="assets/previews/nacas.jpg" alt="Načas" loading="lazy" /></figure><span class="ring-cap"><b>Načas</b><em>2026</em></span></li>
+            <li class="ring-card"><figure class="ph-media"><span data-cs="Místo pro projekt" data-en="Project slot">Místo pro projekt</span></figure><span class="ring-cap"><b class="ph">[Projekt]</b><em class="ph">[rok]</em></span></li>
+            <li class="ring-card"><figure><img src="assets/previews/lasero-hero.jpg" alt="Lasero" loading="lazy" /></figure><span class="ring-cap"><b>Lasero</b><em>2026</em></span></li>
+            <li class="ring-card"><figure class="ph-media"><span data-cs="Místo pro projekt" data-en="Project slot">Místo pro projekt</span></figure><span class="ring-cap"><b class="ph">[Projekt]</b><em class="ph">[rok]</em></span></li>
+            <li class="ring-card"><figure><img src="assets/previews/film.jpg" alt="Infinite Film" loading="lazy" /></figure><span class="ring-cap"><b>Infinite Film</b><em>2026</em></span></li>
+            <li class="ring-card"><figure class="ph-media"><span data-cs="Místo pro projekt" data-en="Project slot">Místo pro projekt</span></figure><span class="ring-cap"><b class="ph">[Projekt]</b><em class="ph">[rok]</em></span></li>
+            <li class="ring-card"><figure><img src="assets/previews/subsentry.jpg" alt="SubSentry" loading="lazy" /></figure><span class="ring-cap"><b>SubSentry</b><em>2026</em></span></li>
+            <li class="ring-card"><figure class="ph-media"><span data-cs="Místo pro projekt" data-en="Project slot">Místo pro projekt</span></figure><span class="ring-cap"><b class="ph">[Projekt]</b><em class="ph">[rok]</em></span></li>
+          </ul>
         </div>
       </section>
 
+      <!-- 05 O mně -->
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="section-rule"></div>
+        <span class="label"><i>//</i> <span data-cs="o mně" data-en="about me">o mně</span></span>
+        <h2 class="visually-hidden" id="about-title" data-cs="O mně" data-en="About me">O mně</h2>
+        <div class="about-grid">
+          <div class="about-copy">
+            <p class="about-big" data-split data-cs="Jsem Kamil, produktový designér a vývojář. Navrhuji rozhraní, která se dají opravdu postavit, a stavím je sám." data-en="I'm Kamil, a product designer and developer. I design interfaces that can actually be built, and I build them myself.">Jsem Kamil, produktový designér a vývojář. Navrhuji rozhraní, která se dají opravdu postavit, a stavím je sám.</p>
+            <p class="about-big ph" data-cs="[Doplňte druhou větu o sobě: co vás baví, kde pracujete, s kým nejraději spolupracujete.]" data-en="[Add a second line about yourself: what you enjoy, where you work, who you like working with.]">[Doplňte druhou větu o sobě: co vás baví, kde pracujete, s kým nejraději spolupracujete.]</p>
+            <a class="btn" href="#contact"><span data-cs="Ozvěte se" data-en="Let's talk">Ozvěte se</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+          </div>
+          <div class="photo-stack">
+            <figure class="photo photo--side photo--l ph-media"><span data-cs="Fotka" data-en="Photo">Fotka</span></figure>
+            <figure class="photo photo--side photo--r ph-media"><span data-cs="Fotka" data-en="Photo">Fotka</span></figure>
+            <figure class="photo photo--main"><img src="assets/profile-new.png" alt="Portrét Kamila Hortíka" width="1254" height="1254" loading="lazy" /></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 Služby: 3D motion grafika ke každé službě -->
+      <section class="services" id="services" aria-labelledby="services-title">
+        <div class="section-rule"></div>
+        <div class="section-head section-head--split">
+          <h2 id="services-title" class="display" data-cs="Služby" data-en="Services">Služby</h2>
+          <span class="label"><i>//</i> <span data-cs="co dělám" data-en="what i do">co dělám</span></span>
+        </div>
+
+        <div class="service">
+          <div class="service-art art-rings" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+          <div class="service-body">
+            <h3 data-cs="Strategie a UX" data-en="Strategy & UX">Strategie a UX</h3>
+            <p data-cs="Než začnu kreslit, potřebuji rozumět produktu, uživatelům a tomu, co má projekt změnit. Z toho vzniká struktura, na které stojí všechno ostatní." data-en="Before I draw anything, I need to understand the product, its users and what the project should change. That becomes the structure everything else stands on.">Než začnu kreslit, potřebuji rozumět produktu, uživatelům a tomu, co má projekt změnit. Z toho vzniká struktura, na které stojí všechno ostatní.</p>
+          </div>
+          <ul class="service-list"><li data-cs="workshop a zadání" data-en="discovery workshop">workshop a zadání</li><li data-cs="informační architektura" data-en="information architecture">informační architektura</li><li data-cs="uživatelské scénáře" data-en="user flows">uživatelské scénáře</li><li data-cs="prototyp" data-en="prototype">prototyp</li></ul>
+        </div>
+
+        <div class="service">
+          <div class="service-art art-layers" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="service-body">
+            <h3 data-cs="Design rozhraní" data-en="Interface design">Design rozhraní</h3>
+            <p data-cs="Navrhuji rozhraní s vlastním charakterem, která se dobře používají na telefonu i na velké obrazovce. Včetně pohybu, stavů a detailů, na které se často zapomíná." data-en="I design interfaces with their own character that work well on a phone and on a big screen. Including motion, states and the details that often get forgotten.">Navrhuji rozhraní s vlastním charakterem, která se dobře používají na telefonu i na velké obrazovce. Včetně pohybu, stavů a detailů, na které se často zapomíná.</p>
+          </div>
+          <ul class="service-list"><li data-cs="UI design" data-en="UI design">UI design</li><li data-cs="designový systém" data-en="design system">designový systém</li><li data-cs="motion a interakce" data-en="motion & interactions">motion a interakce</li><li data-cs="přístupnost" data-en="accessibility">přístupnost</li></ul>
+        </div>
+
+        <div class="service">
+          <div class="service-art art-code" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="service-body">
+            <h3 data-cs="Vývoj" data-en="Development">Vývoj</h3>
+            <p data-cs="Návrh sám převedu do kódu: rychlé weby a webové aplikace, které se dají dál rozvíjet. Bez ztráty detailů mezi designem a vývojem." data-en="I turn the design into code myself: fast websites and web apps that can keep growing. Without losing details between design and development.">Návrh sám převedu do kódu: rychlé weby a webové aplikace, které se dají dál rozvíjet. Bez ztráty detailů mezi designem a vývojem.</p>
+          </div>
+          <ul class="service-list"><li data-cs="front-end" data-en="front-end">front-end</li><li data-cs="webové aplikace" data-en="web apps">webové aplikace</li><li data-cs="animace a 3D" data-en="animation & 3D">animace a 3D</li><li data-cs="nasazení" data-en="deployment">nasazení</li></ul>
+        </div>
+      </section>
+
+      <!-- 07 Reference (zástupné texty) -->
+      <section class="quotes" aria-labelledby="quotes-title">
+        <div class="section-rule"></div>
+        <div class="quotes-grid">
+          <span class="label"><i>//</i> <span id="quotes-title" data-cs="co říkají klienti" data-en="what clients say">co říkají klienti</span></span>
+          <div class="quote-card" role="region" aria-roledescription="carousel" aria-labelledby="quotes-title">
+            <div class="quote-top"><span class="quote-count"><b>01</b> / 03</span>
+              <div class="quote-nav"><button type="button" class="quote-prev" aria-label="Předchozí reference"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg></button><button type="button" class="quote-next" aria-label="Další reference"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
+            </div>
+            <div class="quote-slides" aria-live="polite">
+              <blockquote class="quote is-active"><h3 class="ph">[Krátký nadpis reference]</h3><p class="ph">[Citát klienta: dvě až tři věty o spolupráci a výsledku.]</p><footer><span class="avatar ph-media"></span><span><b class="ph">[Jméno klienta]</b><em class="ph">[Pozice, firma]</em></span></footer></blockquote>
+              <blockquote class="quote"><h3 class="ph">[Krátký nadpis reference]</h3><p class="ph">[Citát druhého klienta.]</p><footer><span class="avatar ph-media"></span><span><b class="ph">[Jméno klienta]</b><em class="ph">[Pozice, firma]</em></span></footer></blockquote>
+              <blockquote class="quote"><h3 class="ph">[Krátký nadpis reference]</h3><p class="ph">[Citát třetího klienta.]</p><footer><span class="avatar ph-media"></span><span><b class="ph">[Jméno klienta]</b><em class="ph">[Pozice, firma]</em></span></footer></blockquote>
+            </div>
+          </div>
+        </div>
+        <h2 class="logos-title" data-cs="Spolupracoval jsem s" data-en="I've worked with">Spolupracoval jsem s</h2>
+        <ul class="logos"><li class="ph-media">Logo</li><li class="ph-media">Logo</li><li class="ph-media">Logo</li><li class="ph-media">Logo</li><li class="ph-media">Logo</li><li class="ph-media">Logo</li></ul>
+      </section>
+
+      <!-- 08 Otázky -->
+      <section class="faq" aria-labelledby="faq-title">
+        <div class="section-rule"></div>
+        <div class="faq-grid">
+          <div class="faq-side">
+            <h2 id="faq-title" class="display" data-cs="Otázky" data-en="FAQ">Otázky</h2>
+            <figure class="faq-photo"><img src="assets/profile-new.png" alt="" loading="lazy" /></figure>
+            <p data-cs="Máte jinou otázku? Napište mi." data-en="Something else? Just ask.">Máte jinou otázku? Napište mi.</p>
+            <a class="btn" href="#contact"><span data-cs="Napsat" data-en="Write me">Napsat</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+          </div>
+          <div class="faq-list">
+            <details><summary data-cs="Jak dlouho projekt trvá?" data-en="How long does a project take?">Jak dlouho projekt trvá?</summary><p><span data-cs="Záleží na rozsahu. Menší web obvykle" data-en="It depends on the scope. A smaller site usually takes">Záleží na rozsahu. Menší web obvykle</span> <span class="ph" data-cs="[X–Y týdnů]" data-en="[X–Y weeks]">[X–Y týdnů]</span><span data-cs=", produkt od prvního návrhu po spuštění déle. Přesný plán dostanete po úvodním rozhovoru." data-en=", a product from first design to launch longer. You get an exact plan after the first call.">, produkt od prvního návrhu po spuštění déle. Přesný plán dostanete po úvodním rozhovoru.</span></p></details>
+            <details><summary data-cs="Jak moc budu do práce zapojený?" data-en="How involved will I be?">Jak moc budu do práce zapojený?</summary><p data-cs="Tolik, kolik chcete. Na začátku potřebuji hodně informací, potom se vidíme u každého důležitého kroku: struktury, návrhu a hotové verze." data-en="As much as you want. At the start I need a lot of information, then we meet at every key step: structure, design and the finished version.">Tolik, kolik chcete. Na začátku potřebuji hodně informací, potom se vidíme u každého důležitého kroku: struktury, návrhu a hotové verze.</p></details>
+            <details><summary data-cs="Navrhujete i stavíte?" data-en="Do you design and build?">Navrhujete i stavíte?</summary><p data-cs="Ano. Návrh i kód dělám sám, takže se nic neztratí při předávání mezi designérem a vývojářem." data-en="Yes. I do both design and code, so nothing gets lost in a handover between designer and developer.">Ano. Návrh i kód dělám sám, takže se nic neztratí při předávání mezi designérem a vývojářem.</p></details>
+            <details><summary data-cs="Můžete navázat na existující design?" data-en="Can you work with an existing design?">Můžete navázat na existující design?</summary><p data-cs="Ano. Rád navážu na existující značku nebo aplikaci a posunu ji dál, místo abych začínal od nuly." data-en="Yes. I'm happy to build on an existing brand or app and move it forward instead of starting from scratch.">Ano. Rád navážu na existující značku nebo aplikaci a posunu ji dál, místo abych začínal od nuly.</p></details>
+            <details><summary data-cs="Kolik to stojí?" data-en="What's the investment?">Kolik to stojí?</summary><p><span data-cs="Cena vychází z rozsahu. Projekty obvykle začínají od" data-en="The price follows the scope. Projects usually start from">Cena vychází z rozsahu. Projekty obvykle začínají od</span> <span class="ph" data-cs="[částka]" data-en="[amount]">[částka]</span><span data-cs=". Po úvodním rozhovoru dostanete konkrétní nabídku." data-en=". After the first call you get a concrete offer.">. Po úvodním rozhovoru dostanete konkrétní nabídku.</span></p></details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 Výzva -->
+      <section class="cta" id="contact" aria-labelledby="cta-title">
+        <h2 id="cta-title" data-split data-cs="Máte nápad, který si zaslouží víc?" data-en="Got an idea that deserves more?">Máte nápad, který si zaslouží víc?</h2>
+        <p class="cta-meta"><span data-cs="Odpovídám do dvou pracovních dnů" data-en="I reply within two working days">Odpovídám do dvou pracovních dnů</span> <i>//</i> <span data-cs="volné kapacity od" data-en="available from">volné kapacity od</span> <span class="ph" data-cs="[měsíc 2027]" data-en="[month 2027]">[měsíc 2027]</span></p>
+        <a class="btn btn--big" href="mailto:kami.hortik@gmail.com?subject=Nov%C3%BD%20projekt"><span data-cs="Napište mi" data-en="Get in touch">Napište mi</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+      </section>
     </main>
 
-    <footer class="contact" id="contact">
-      <div class="chapter-tag"><span class="chapter-number">02</span><span data-cs="KONTAKT" data-en="CONTACT">KONTAKT</span></div>
-      <p class="contact-kicker" data-cs="Máte projekt?" data-en="Have a project in mind?">Máte projekt?</p>
-      <a class="contact-link" href="mailto:kami.hortik@gmail.com?subject=Nov%C3%BD%20projekt%20%E2%80%94%20Kamil%20Hort%C3%ADk"><span data-cs="Napište mi." data-en="Get in touch.">Napište mi.</span><span aria-hidden="true">↗</span></a>
-      <div class="contact-bottom"><a href="mailto:kami.hortik@gmail.com">kami.hortik@gmail.com</a><span>© 2026 KAMIL HORTÍK</span><a href="#top" data-cs="Zpět na začátek ↑" data-en="Back to the beginning ↑">Zpět na začátek ↑</a></div>
+    <footer class="footer">
+      <div class="footer-grid">
+        <div><span data-cs="Česko" data-en="Czechia">Česko</span><br /><span class="clock-full">--:--:--</span> (CET)</div>
+        <nav aria-label="Patička"><a href="#work" data-cs="práce" data-en="work">práce</a><a href="#about" data-cs="o mně" data-en="about">o mně</a><a href="#services" data-cs="služby" data-en="services">služby</a><a href="archive.html" data-cs="archiv" data-en="archive">archiv</a></nav>
+        <div class="footer-contact"><a href="mailto:kami.hortik@gmail.com">kami.hortik@gmail.com</a><a class="ph" href="#">[LinkedIn]</a><span>© 2026 Kamil Hortík</span></div>
+      </div>
+      <canvas class="footer-lines" aria-hidden="true"></canvas>
     </footer>
 
-    <script src="portfolio.js?v=11" defer></script>
+    <script type="module" src="assets/home/home.js?v=1"></script>
   </body>
 </html>
