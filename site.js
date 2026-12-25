@@ -63,10 +63,12 @@
       }
     }
     nav.classList.toggle("is-scrolled", scrollY > 8);
+    nav.classList.toggle("on-dark", hero.getBoundingClientRect().bottom > 60);
   }
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
 
   const nav = document.querySelector(".nav");
+  const hero = document.querySelector(".hero");
 
   /* ---------- Count-up ---------- */
   const countUp = el => {
@@ -120,5 +122,5 @@
     });
   }, { threshold: 0.5 });
   const stats = document.querySelector(".stats");
-  if (stats) setTimeout(() => statsIO.observe(stats), 700);
+  if (stats) statsIO.observe(stats);
 })();
