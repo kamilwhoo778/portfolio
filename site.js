@@ -63,12 +63,10 @@
       }
     }
     nav.classList.toggle("is-scrolled", scrollY > 8);
-    nav.classList.toggle("on-dark", hero.getBoundingClientRect().bottom > 60);
   }
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
 
   const nav = document.querySelector(".nav");
-  const hero = document.querySelector(".hero");
 
   /* ---------- Count-up ---------- */
   const countUp = el => {
@@ -92,29 +90,6 @@
   try { saved = localStorage.getItem("portfolio-lang") === "en" ? "en" : "sk"; } catch {}
   if (saved !== "sk") setLang(saved); else splitWords();
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
-
-  /* ---------- Before/after slider ---------- */
-  document.querySelectorAll(".compare").forEach(cmp => {
-    const range = cmp.querySelector(".compare-range");
-    const set = v => cmp.style.setProperty("--pos", v + "%");
-    range.addEventListener("input", () => { cmp.dataset.touched = "1"; set(range.value); });
-    if (reduced || !("IntersectionObserver" in window)) return;
-    // one gentle hint so people notice it can be dragged
-    const hint = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      hint.disconnect();
-      const t0 = performance.now(), dur = 2200;
-      const step = t => {
-        if (cmp.dataset.touched) return;
-        const k = Math.min(1, (t - t0) / dur);
-        const v = 50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k);
-        set(v.toFixed(2)); range.value = v;
-        if (k < 1) requestAnimationFrame(step);
-      };
-      setTimeout(() => requestAnimationFrame(step), 400);
-    }, { threshold: 0.6 });
-    hint.observe(cmp);
-  });
 
   /* ---------- Drag the pieces row with a mouse ---------- */
   document.querySelectorAll(".pieces").forEach(row => {
