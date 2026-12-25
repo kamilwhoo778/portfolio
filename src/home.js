@@ -36,8 +36,8 @@ function applyLanguage(next) {
   document.documentElement.lang = lang;
   const meta = $('meta[name="description"]');
   if (meta) meta.content = lang === "en"
-    ? "Kamil Hortík — product design and development of digital products."
-    : "Kamil Hortík — produktový design a vývoj digitálních produktů.";
+    ? "Kamil Hortík — B2B sales and technical consulting. I understand products from both the sales and the technical side."
+    : "Kamil Hortík — B2B obchod a technické poradenství. Rozumím produktům obchodně i technicky. Vlastní projekty Lasero, Infinite Film a Načas.";
   $$("[data-cs][data-en]").forEach(el => { if (!el.hasAttribute("data-split")) el.textContent = el.dataset[lang]; });
   splitTargets.forEach(splitWords);
   $$("[data-cursor]").forEach(el => { el.dataset.cursorText = lang === "en" ? (el.dataset.cursorEn || el.dataset.cursor) : el.dataset.cursor; });
@@ -259,6 +259,7 @@ function scenes() {
   // FOTOGRAFIE: na počítači sa galéria posúva do strany, kým sekcia stojí
   mm.add("(min-width: 761px)", () => {
     const track = $(".photo-track");
+    if (!track) return;
     const tween = gsap.to(track, {
       x: () => -(track.scrollWidth - innerWidth), ease: "none",
       scrollTrigger: { trigger: ".photo-pin", start: "top top", end: () => "+=" + (track.scrollWidth - innerWidth), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 }
