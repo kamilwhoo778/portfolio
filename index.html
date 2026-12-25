@@ -10,7 +10,8 @@
   <meta property="og:title" content="Kamil Hortík | B2B obchod a technika" />
   <meta property="og:description" content="B2B obchod a technické poradenstvo v Prahe. 50+ firemných klientov." />
   <meta property="og:image" content="https://kamilhortik.pages.dev/assets/profile-real.jpg" />
-  <link rel="stylesheet" href="site.css?v=9" />
+  <link rel="preload" href="assets/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="site.css?v=10" />
 </head>
 <body>
   <a class="skip" href="#main" data-sk="Preskočiť na obsah" data-en="Skip to content">Preskočiť na obsah</a>
@@ -36,25 +37,28 @@
 
   <main id="main">
     <section class="hero" id="top" data-progress="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-content wrap">
-        <figure class="me load" style="--i:0"><img src="assets/profile-real.jpg" alt="Kamil Hortík" width="900" height="1200" fetchpriority="high" /></figure>
-        <h1 class="load" style="--i:1"><span data-sk="Predávam stroje, ktoré viem" data-en="I sell machines I know how to">Predávam stroje, ktoré viem</span> <span class="grad" data-sk="rozobrať." data-en="take apart.">rozobrať.</span></h1>
-        <p class="lede load" style="--i:2" data-sk="Tri roky sa točím okolo laserových gravírok, LED obrazoviek a fotobúdok: opravoval som ich, učil s nimi ľudí pracovať a dnes ich predávam firmám. Keď sa zákazník spýta niečo technické, nemusím volať kolegovi." data-en="For three years I've worked around laser engravers, LED screens and photo booths: I repaired them, taught people to use them, and now I sell them to businesses. When a customer asks something technical, I don't have to call a colleague.">Tri roky sa točím okolo laserových gravírok, LED obrazoviek a fotobúdok: opravoval som ich, učil s nimi ľudí pracovať a dnes ich predávam firmám. Keď sa zákazník spýta niečo technické, nemusím volať kolegovi.</p>
-        <div class="actions center load" style="--i:3">
-          <a class="btn" href="mailto:kamil.hortik@gmail.com?subject=Pracovn%C3%A1%20ponuka" data-sk="Napíšte mi" data-en="Write to me">Napíšte mi</a>
-          <a class="more-link" href="#work"><span data-sk="Pozrieť, čo som postavil" data-en="See what I built">Pozrieť, čo som postavil</span> ›</a>
+      <div class="hero-grid wrap">
+        <div class="hero-copy">
+          <p class="kicker"><span class="mask"><span style="--i:0" data-sk="B2B obchod a technické poradenstvo · Praha" data-en="B2B sales and technical consulting · Prague">B2B obchod a technické poradenstvo · Praha</span></span></p>
+          <h1><span class="mask"><span style="--i:1">Kamil</span></span><span class="mask"><span style="--i:2">Hortík</span></span></h1>
+          <p class="lede rise" style="--i:3" data-sk="Predávam stroje, ktoré viem rozobrať. Tri roky som laserové gravírky, LED obrazovky a fotobúdky opravoval a učil s nimi ľudí pracovať. Dnes ich predávam firmám." data-en="I sell machines I know how to take apart. For three years I repaired laser engravers, LED screens and photo booths and taught people to use them. Now I sell them to businesses.">Predávam stroje, ktoré viem rozobrať. Tri roky som laserové gravírky, LED obrazovky a fotobúdky opravoval a učil s nimi ľudí pracovať. Dnes ich predávam firmám.</p>
+          <div class="actions rise" style="--i:4">
+            <a class="btn" href="assets/kamil-hortik-cv.pdf" target="_blank" rel="noopener" data-sk="Stiahnuť CV" data-en="Download CV">Stiahnuť CV</a>
+            <a class="btn btn-ghost" href="mailto:kamil.hortik@gmail.com?subject=Pracovn%C3%A1%20ponuka" data-sk="Napíšte mi" data-en="Write to me">Napíšte mi</a>
+          </div>
         </div>
+        <figure class="hero-portrait" data-tilt>
+          <div class="tilt"><img src="assets/profile-real.jpg" alt="Kamil Hortík" width="900" height="1200" fetchpriority="high" /><span class="glare" aria-hidden="true"></span></div>
+        </figure>
       </div>
-    </section>
-
-    <section class="stats-band wrap" aria-label="Čísla">
-      <dl class="stats reveal">
-        <div><dt data-count="50" data-suffix="+">50+</dt><dd data-sk="firemných klientov mám na starosti" data-en="business clients I look after">firemných klientov mám na starosti</dd></div>
-        <div><dt data-count="3" data-suffix="+">3+</dt><dd data-sk="roky pri gravírkach a obrazovkách" data-en="years with engravers and screens">roky pri gravírkach a obrazovkách</dd></div>
-        <div><dt data-count="5">5</dt><dd data-sk="aplikácie, ktoré som si napísal sám" data-en="apps I wrote myself">aplikácie, ktoré som si napísal sám</dd></div>
-        <div><dt data-count="3">3</dt><dd data-sk="jazyky, v ktorých viem predávať" data-en="languages I can sell in">jazyky, v ktorých viem predávať</dd></div>
-      </dl>
+      <div class="wrap">
+        <dl class="stats rise" style="--i:5">
+          <div><dt data-count="50" data-suffix="+">50+</dt><dd data-sk="B2B klientov mám na starosti" data-en="B2B clients I look after">B2B klientov mám na starosti</dd></div>
+          <div><dt data-count="3" data-suffix="+">3+</dt><dd data-sk="roky pri gravírkach a obrazovkách" data-en="years with engravers and screens">roky pri gravírkach a obrazovkách</dd></div>
+          <div><dt data-count="5">5</dt><dd data-sk="aplikácií som napísal sám" data-en="apps I wrote myself">aplikácií som napísal sám</dd></div>
+          <div><dt data-count="3">3</dt><dd data-sk="jazyky, v ktorých predávam" data-en="languages I sell in">jazyky, v ktorých predávam</dd></div>
+        </dl>
+      </div>
     </section>
 
     <section class="statement wrap" aria-label="Príbeh" data-progress="words">
@@ -244,6 +248,6 @@
    </div>
   </footer>
 
-  <script src="site.js?v=6" defer></script>
+  <script src="site.js?v=7" defer></script>
 </body>
 </html>
