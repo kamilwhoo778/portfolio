@@ -8,10 +8,10 @@
 
   /* ---------- Language ---------- */
   const META = {
-    sk: "Kamil Hortík — B2B obchod a technické poradenstvo v Prahe. 50+ firemných klientov, technické zázemie a vlastné aplikácie.",
-    en: "Kamil Hortík — B2B sales and technical consulting in Prague. 50+ business clients, a technical background and apps I built."
+    sk: "Kamil Hortík | B2B obchod a technické poradenstvo v Prahe. 50+ firemných klientov, technické zázemie a vlastné aplikácie.",
+    en: "Kamil Hortík | B2B sales and technical consulting in Prague. 50+ business clients, a technical background and apps I built."
   };
-  const TITLE = { sk: "Kamil Hortík — B2B obchod a technika", en: "Kamil Hortík — B2B sales & tech" };
+  const TITLE = { sk: "Kamil Hortík | B2B obchod a technika", en: "Kamil Hortík | B2B sales & tech" };
 
   const wordsEl = document.querySelector(".words");
   const splitWords = () => {
@@ -92,6 +92,39 @@
   try { saved = localStorage.getItem("portfolio-lang") === "en" ? "en" : "sk"; } catch {}
   if (saved !== "sk") setLang(saved); else splitWords();
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+  /* ---------- Before/after slider ---------- */
+  document.querySelectorAll(".compare").forEach(cmp => {
+    const range = cmp.querySelector(".compare-range");
+    const set = v => cmp.style.setProperty("--pos", v + "%");
+    range.addEventListener("input", () => { cmp.dataset.touched = "1"; set(range.value); });
+    if (reduced || !("IntersectionObserver" in window)) return;
+    // one gentle hint so people notice it can be dragged
+    const hint = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      hint.disconnect();
+      const t0 = performance.now(), dur = 2200;
+      const step = t => {
+        if (cmp.dataset.touched) return;
+        const k = Math.min(1, (t - t0) / dur);
+        const v = 50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k);
+        set(v.toFixed(2)); range.value = v;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      setTimeout(() => requestAnimationFrame(step), 400);
+    }, { threshold: 0.6 });
+    hint.observe(cmp);
+  });
+
+  /* ---------- Drag the pieces row with a mouse ---------- */
+  document.querySelectorAll(".pieces").forEach(row => {
+    let down = false, x0 = 0, s0 = 0, moved = false;
+    row.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; down = true; moved = false; x0 = e.clientX; s0 = row.scrollLeft; row.style.scrollSnapType = "none"; row.style.cursor = "grabbing"; });
+    addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - x0; if (Math.abs(dx) > 3) moved = true; row.scrollLeft = s0 - dx; });
+    addEventListener("pointerup", () => { if (!down) return; down = false; row.style.scrollSnapType = ""; row.style.cursor = ""; });
+    row.addEventListener("click", e => { if (moved) e.preventDefault(); }, true);
+    row.addEventListener("dragstart", e => e.preventDefault());
+  });
 
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
