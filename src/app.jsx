@@ -13,11 +13,11 @@ const projects = [
     full: "assets/lasero-full.png",
     href: "work/lasero.html",
     live: "https://lasero.net",
-    cs: "AI pracovní prostor pro laserové gravírování — od workflow po funkční rozhraní.",
+    sk: "AI pracovný priestor pre laserové gravírovanie — od workflow po funkčné rozhranie.",
     en: "An AI workspace for laser engraving — from workflow to a working interface.",
-    problem: "Složitý postup od nápadu po výrobní soubor byl rozdělený mezi několik nesourodých nástrojů.",
-    role: "Produktová strategie, UX systém, vizuální design a front-end.",
-    result: "Jeden souvislý pracovní prostor, který vede uživatele od promptu až k exportu.",
+    problem: "Zložitý postup od nápadu po výrobný súbor bol rozdelený medzi niekoľko nesúrodých nástrojov.",
+    role: "Produktová stratégia, UX systém, vizuálny dizajn a front-end.",
+    result: "Jeden súvislý pracovný priestor, ktorý vedie používateľa od promptu až k exportu.",
     problemEn: "The workflow from initial idea to a production-ready file was split across several disconnected tools.",
     roleEn: "Product strategy, UX system, visual design and front-end.",
     resultEn: "A connected workspace guiding users from prompt to export."
@@ -32,11 +32,11 @@ const projects = [
     full: "assets/nacas.png",
     href: "work/nacas.html",
     live: "https://nacas.pages.dev",
-    cs: "Fakturace pro malé firmy v Česku a na Slovensku bez účetního balastu.",
+    sk: "Fakturácia pre malé firmy v Česku a na Slovensku bez účtovného balastu.",
     en: "Invoicing for small businesses in Czechia and Slovakia without accounting clutter.",
-    problem: "Běžné fakturační aplikace působí jako zmenšené účetní systémy a zpomalují jednoduchou práci.",
-    role: "Produktový koncept, informační architektura, UI a responzivní implementace.",
-    result: "Klidný fakturační tok, který upřednostňuje vystavení a zaplacení před administrativou.",
+    problem: "Bežné fakturačné aplikácie pôsobia ako zmenšené účtovné systémy a spomaľujú jednoduchú prácu.",
+    role: "Produktový koncept, informačná architektúra, UI a responzívna implementácia.",
+    result: "Pokojný fakturačný tok, ktorý uprednostňuje vystavenie a zaplatenie pred administratívou.",
     problemEn: "Typical invoicing apps feel like scaled-down accounting systems and slow down simple work.",
     roleEn: "Product concept, information architecture, UI and responsive implementation.",
     resultEn: "A calm invoicing flow that puts issuing and getting paid ahead of administration."
@@ -51,11 +51,11 @@ const projects = [
     full: "assets/subsentry-full.png",
     href: "work/subsentry.html",
     live: "https://subsentry.pages.dev",
-    cs: "Soukromý přehled opakovaných plateb bez připojení bankovního účtu.",
+    sk: "Súkromný prehľad opakovaných platieb bez pripojenia bankového účtu.",
     en: "A private overview of recurring payments without connecting a bank account.",
-    problem: "Přehled předplatných obvykle vyžaduje sdílení citlivých bankovních dat s další službou.",
-    role: "Výzkum problému, produktový model, design systému a funkční prototyp.",
-    result: "Lokální přehled plateb, který dává kontrolu uživateli místo agregátoru dat.",
+    problem: "Prehľad predplatných zvyčajne vyžaduje zdieľanie citlivých bankových dát s ďalšou službou.",
+    role: "Výskum problému, produktový model, dizajn systému a funkčný prototyp.",
+    result: "Lokálny prehľad platieb, ktorý dáva kontrolu používateľovi namiesto agregátora dát.",
     problemEn: "A subscription overview often requires sharing sensitive banking data with another service.",
     roleEn: "Problem research, product model, system design and a working prototype.",
     resultEn: "A local payment overview that keeps control with the user instead of a data aggregator."
@@ -64,13 +64,13 @@ const projects = [
 
 function useLanguage() {
   const [lang, setLang] = useState(() => {
-    try { return localStorage.getItem("portfolio-lang") === "en" ? "en" : "cs"; }
-    catch { return document.documentElement.lang === "en" ? "en" : "cs"; }
+    try { return localStorage.getItem("portfolio-lang") === "en" ? "en" : "sk"; }
+    catch { return document.documentElement.lang === "en" ? "en" : "sk"; }
   });
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     const onLanguage = event => {
-      const nextLang = event.detail?.lang === "en" ? "en" : "cs";
+      const nextLang = event.detail?.lang === "en" ? "en" : "sk";
       document.documentElement.lang = nextLang;
       setLang(nextLang);
     };
@@ -85,7 +85,7 @@ function RoleReel() {
   const prefersReducedMotion = useReducedMotion();
   const roles = lang === "en"
     ? ["product systems", "interfaces", "working software"]
-    : ["produktové systémy", "rozhraní", "funkční software"];
+    : ["produktové systémy", "rozhrania", "funkčný softvér"];
   const [index, setIndex] = useState(0);
   useEffect(() => {
     setIndex(0);
@@ -140,7 +140,7 @@ function ProjectExplorer() {
             </span>
             <span className="project-preview__caption">
               <span><strong>{selected.title}</strong><small>{selected[lang]}</small></span>
-              <span className="project-preview__action mono">{lang === "en" ? "Explore case study" : "Prozkoumat případovou studii"}<i aria-hidden="true">↗</i></span>
+              <span className="project-preview__action mono">{lang === "en" ? "Explore case study" : "Preskúmať prípadovú štúdiu"}<i aria-hidden="true">↗</i></span>
             </span>
           </motion.a>
         </AnimatePresence>
@@ -153,14 +153,14 @@ function PixelCarousel({ project }) {
   const lang = useLanguage();
   const slides = useMemo(() => [...new Set([project.cover, project.full])].map((src, index) => ({
     src: `../${src}`,
-    label: lang === "en" ? (index === 0 ? "Product interface" : "Website") : (index === 0 ? "Rozhraní produktu" : "Webová stránka")
+    label: lang === "en" ? (index === 0 ? "Product interface" : "Website") : (index === 0 ? "Rozhranie produktu" : "Webová stránka")
   })), [project, lang]);
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState(1);
   const choose = next => { setDirection(next > active ? 1 : -1); setActive(next); };
   const step = delta => choose((active + delta + slides.length) % slides.length);
   return (
-    <section className="case-gallery" aria-label="Project gallery">
+    <section className="case-gallery" aria-label={lang === "en" ? "Project gallery" : "Galéria projektu"}>
       <div className="pixel-frame">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.img key={active} src={slides[active].src} alt={`${project.title} — ${slides[active].label}`}
@@ -171,10 +171,10 @@ function PixelCarousel({ project }) {
         <motion.div className="pixel-wipe" key={`wipe-${active}`} initial={{ scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: .62, ease: [.76, 0, .24, 1] }} />
       </div>
       {slides.length > 1 && <div className="carousel-control">
-        <button type="button" onClick={() => step(-1)} aria-label={lang === "en" ? "Previous image" : "Předchozí obrázek"}>{lang === "en" ? "Prev" : "Zpět"}</button>
-        <div className="carousel-dots" role="tablist" aria-label={lang === "en" ? "Gallery images" : "Obrázky galerie"}>{slides.map((slide, index) => <button type="button" role="tab" key={slide.label} className={index === active ? "is-active" : ""} onClick={() => choose(index)} aria-selected={index === active} aria-label={`${lang === "en" ? "Show" : "Zobrazit"} ${slide.label}`} />)}</div>
+        <button type="button" onClick={() => step(-1)} aria-label={lang === "en" ? "Previous image" : "Predchádzajúci obrázok"}>{lang === "en" ? "Prev" : "Späť"}</button>
+        <div className="carousel-dots" role="tablist" aria-label={lang === "en" ? "Gallery images" : "Obrázky galérie"}>{slides.map((slide, index) => <button type="button" role="tab" key={slide.label} className={index === active ? "is-active" : ""} onClick={() => choose(index)} aria-selected={index === active} aria-label={`${lang === "en" ? "Show" : "Zobrazit"} ${slide.label}`} />)}</div>
         <span className="mono">{String(active + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
-        <button type="button" onClick={() => step(1)} aria-label={lang === "en" ? "Next image" : "Další obrázek"}>{lang === "en" ? "Next" : "Další"}</button>
+        <button type="button" onClick={() => step(1)} aria-label={lang === "en" ? "Next image" : "Ďalší obrázok"}>{lang === "en" ? "Next" : "Ďalej"}</button>
       </div>}
     </section>
   );
@@ -188,32 +188,32 @@ function CaseStudy({ id }) {
   return (
     <motion.main className="case-page" initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReducedMotion ? .01 : .65, ease: [.2, .75, .2, 1] }}>
       <div className="case-topline">
-        <a className="case-back mono" href="../#work">{lang === "en" ? "Back to work" : "Zpět na projekty"}</a>
+        <a className="case-back mono" href="../#work">{lang === "en" ? "Back to work" : "Späť na projekty"}</a>
         <div className="language" aria-label={lang === "en" ? "Language" : "Jazyk"}>
-          <button type="button" className={`lang ${lang === "cs" ? "is-active" : ""}`} aria-pressed={lang === "cs"} onClick={() => { localStorage.setItem("portfolio-lang", "cs"); window.dispatchEvent(new CustomEvent("portfolio:language", { detail: { lang: "cs" } })); }}>{"CZ"}</button>
+          <button type="button" className={`lang ${lang === "sk" ? "is-active" : ""}`} aria-pressed={lang === "sk"} onClick={() => { localStorage.setItem("portfolio-lang", "sk"); window.dispatchEvent(new CustomEvent("portfolio:language", { detail: { lang: "sk" } })); }}>{"SK"}</button>
           <button type="button" className={`lang ${lang === "en" ? "is-active" : ""}`} aria-pressed={lang === "en"} onClick={() => { localStorage.setItem("portfolio-lang", "en"); window.dispatchEvent(new CustomEvent("portfolio:language", { detail: { lang: "en" } })); }}>{"EN"}</button>
         </div>
       </div>
       <header className="case-hero">
-        <p className="mono">{project.index} / {lang === "en" ? "Selected work" : "Vybraná práce"} / {project.year}</p>
+        <p className="mono">{project.index} / {lang === "en" ? "Selected work" : "Vybraná práca"} / {project.year}</p>
         <h1>{project.title}</h1>
         <p className="case-deck">{project[lang]}</p>
-        <a className="case-live" href={project.live} target="_blank" rel="noreferrer">{lang === "en" ? "Visit live product" : "Navštívit produkt"}</a>
+        <a className="case-live" href={project.live} target="_blank" rel="noreferrer">{lang === "en" ? "Visit live product" : "Navštíviť produkt"}</a>
       </header>
       <PixelCarousel project={project} />
       <section className="case-facts">
         {[
           [lang === "en" ? "Problem" : "Problém", project[lang === "en" ? "problemEn" : "problem"]],
           ["Role", project[lang === "en" ? "roleEn" : "role"]],
-          [lang === "en" ? "Outcome" : "Výsledek", project[lang === "en" ? "resultEn" : "result"]]
+          [lang === "en" ? "Outcome" : "Výsledok", project[lang === "en" ? "resultEn" : "result"]]
         ].map(([label, value], index) => (
           <motion.article key={label} initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .3 }} transition={{ duration: prefersReducedMotion ? .01 : .6, delay: prefersReducedMotion ? 0 : index * .08, ease: [.2, .75, .2, 1] }}>
             <span className="mono">{label}</span><p>{value}</p>
           </motion.article>
         ))}
       </section>
-      <nav className="case-next" aria-label={lang === "en" ? "Next project" : "Další projekt"}>
-        <span className="mono">{lang === "en" ? "Next case study" : "Další případová studie"}</span>
+      <nav className="case-next" aria-label={lang === "en" ? "Next project" : "Ďalší projekt"}>
+        <span className="mono">{lang === "en" ? "Next case study" : "Ďalšia prípadová štúdia"}</span>
         <a href={`${nextProject.id}.html`}>{nextProject.title}</a>
       </nav>
     </motion.main>
@@ -235,7 +235,7 @@ function ArchiveGallery() {
   }, []);
   return (
       <main className={`archive-page ${canDrag ? "is-draggable" : ""}`} ref={archiveRef}>
-      <header className="archive-header"><a href="index.html">Kamil Hortík</a><span className="mono">{canDrag ? (lang === "en" ? "Selected work / drag to explore" : "Vybrané projekty / přetáhněte") : (lang === "en" ? "Selected work / choose a project" : "Vybrané projekty / vyberte projekt")}</span><a href="index.html#contact">{lang === "en" ? "Contact" : "Kontakt"}</a></header>
+      <header className="archive-header"><a href="index.html">Kamil Hortík</a><span className="mono">{canDrag ? (lang === "en" ? "Selected work / drag to explore" : "Vybrané projekty / potiahnite") : (lang === "en" ? "Selected work / choose a project" : "Vybrané projekty / vyberte projekt")}</span><a href="index.html#contact">{lang === "en" ? "Contact" : "Kontakt"}</a></header>
       <motion.div className="archive-canvas" drag={canDrag} dragConstraints={archiveRef} dragMomentum={false} dragElastic={0} style={canDrag ? { x: smoothX, y: smoothY } : undefined}>
         {projects.map((item, index) => <a key={item.id} href={item.href} className={`archive-card archive-card--${index + 1}`}><img src={item.cover} alt="" draggable="false" /><span>{item.title}</span><small className="mono">{item.index} / {item.year}</small></a>)}
       </motion.div>

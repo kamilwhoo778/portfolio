@@ -15,7 +15,7 @@ const EASE = "power3.out";
 const UNIT = 0.6;
 
 /* ---------- Jazyk ---------- */
-let lang = (() => { try { return localStorage.getItem("portfolio-lang") === "en" ? "en" : "cs"; } catch { return "cs"; } })();
+let lang = (() => { try { return localStorage.getItem("portfolio-lang") === "en" ? "en" : "sk"; } catch { return "sk"; } })();
 const splitTargets = $$("[data-split]");
 
 function splitWords(el) {
@@ -32,18 +32,18 @@ function splitWords(el) {
 }
 
 function applyLanguage(next) {
-  lang = next === "en" ? "en" : "cs";
+  lang = next === "en" ? "en" : "sk";
   document.documentElement.lang = lang;
   const meta = $('meta[name="description"]');
   if (meta) meta.content = lang === "en"
     ? "Kamil Hortík — B2B sales and technical consulting. I understand products from both the sales and the technical side."
-    : "Kamil Hortík — B2B obchod a technické poradenství. Rozumím produktům obchodně i technicky. Vlastní projekty Lasero, Infinite Film a Načas.";
-  $$("[data-cs][data-en]").forEach(el => { if (!el.hasAttribute("data-split")) el.textContent = el.dataset[lang]; });
+    : "Kamil Hortík — B2B obchod a technické poradenstvo. Rozumiem produktom obchodne aj technicky. Vlastné projekty Lasero, Infinite Film a Načas.";
+  $$("[data-sk][data-en]").forEach(el => { if (!el.hasAttribute("data-split")) el.textContent = el.dataset[lang]; });
   splitTargets.forEach(splitWords);
   $$("[data-cursor]").forEach(el => { el.dataset.cursorText = lang === "en" ? (el.dataset.cursorEn || el.dataset.cursor) : el.dataset.cursor; });
   $$(".lang").forEach(b => { const on = b.dataset.lang === lang; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
-  $(".quote-prev")?.setAttribute("aria-label", lang === "en" ? "Previous testimonial" : "Předchozí reference");
-  $(".quote-next")?.setAttribute("aria-label", lang === "en" ? "Next testimonial" : "Další reference");
+  $(".quote-prev")?.setAttribute("aria-label", lang === "en" ? "Previous testimonial" : "Predchádzajúca referencia");
+  $(".quote-next")?.setAttribute("aria-label", lang === "en" ? "Next testimonial" : "Ďalšia referencia");
   try { localStorage.setItem("portfolio-lang", lang); } catch {}
 }
 applyLanguage(lang);
@@ -54,7 +54,7 @@ $$(".lang").forEach(b => b.addEventListener("click", () => {
 }));
 
 /* ---------- Hodiny (Česko) ---------- */
-const fmt = (opts) => new Intl.DateTimeFormat("cs-CZ", { timeZone: "Europe/Prague", hour: "2-digit", minute: "2-digit", ...opts });
+const fmt = (opts) => new Intl.DateTimeFormat("sk-SK", { timeZone: "Europe/Prague", hour: "2-digit", minute: "2-digit", ...opts });
 function tick() {
   const now = new Date();
   $$(".clock").forEach(el => el.textContent = fmt().format(now));
@@ -147,7 +147,7 @@ function cursor() {
 }
 
 /* ---------- Scroll scény ---------- */
-const money = n => new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " €";
+const money = n => new Intl.NumberFormat("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " €";
 
 function scenes() {
   if (reduced) { $(".inv-sum").textContent = money(1240); qr(); return; }

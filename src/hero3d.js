@@ -71,7 +71,7 @@ function faceTexture() {
       g.font = font; g.fillStyle = color;
       [...text].forEach((ch, i) => { g.save(); g.rotate(start + i * 0.05); g.translate(0, -radius); g.fillText(ch, -g.measureText(ch).width / 2, 0); g.restore(); });
     };
-    write("KAMIL HORTÍK  PHOTO & WEB", 448, -1.32, "rgba(239,233,220,.9)", "600 30px 'Mona Sans', Arial, sans-serif");
+    write("KAMIL HORTÍK  B2B & TECH", 448, -1.32, "rgba(239,233,220,.9)", "600 30px 'Mona Sans', Arial, sans-serif");
     write("KH 50 mm 1:1.4  ⌀58", 448, 2.0, "rgba(239,233,220,.75)", "500 28px 'Mona Sans', Arial, sans-serif");
     g.fillStyle = "#ff5a1f"; g.beginPath(); g.arc(0, -452, 8, 0, Math.PI * 2); g.fill();
   });
