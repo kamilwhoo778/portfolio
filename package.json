@@ -1,8 +1,8 @@
 {
   "name": "kamil-hortik-portfolio",
   "private": true,
-  "version": "3.0.0",
-  "description": "Static site: index.html, site.css, site.js. No build step.",
+  "version": "4.0.0",
+  "description": "Static site: index.html, site.js, media in assets/m. No build step.",
   "scripts": {
     "build": "echo \"Static site, nothing to build\""
   }
