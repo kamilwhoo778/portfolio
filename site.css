@@ -382,3 +382,7 @@ p { margin: 0; }
   .hero-social { grid-column: 1; grid-row: 2; padding: 0 0 16px; }
   .hero-cv { grid-column: 3; grid-row: 2; margin: 0 0 24px; }
 }
+
+/* No single words left alone on the last line */
+h2, h3 { text-wrap: balance; }
+.half-copy p, .section-head p, .timeline p { text-wrap: pretty; }
