@@ -30,19 +30,13 @@ const ozn = n => { if (n !== tab) { tab = n; taby.forEach((a, i) => a.setAttribu
 // a tapped tab lights up at once and stays lit until the page stops moving
 const drz = () => { clearTimeout(zam); zam = setTimeout(() => { zam = 0; scroll(); }, 160); };
 taby.forEach((a, i) => a.addEventListener("click", () => { ozn(i); drz(); }));
-// the contact screen opens on a whole list, never through the middle of one
-const kon = $(".konec"), gr = $$(".gr"), mer = () => {
-  kon.style.minHeight = 0; const k = kon.getBoundingClientRect(), v = gr.map(g => k.top - g.getBoundingClientRect().top); kon.style.minHeight = "";
-  kon.style.setProperty("--sk", (v.find(x => x + k.height + 100 < innerHeight) || v.at(-1)) + "px");
-};
-new ResizeObserver(mer).observe($("#ja"));
 const scroll = () => {
   const H = innerHeight;
   if (!reduced) sc.forEach(s => { const y = $(".obal", s).getBoundingClientRect().top; if (y < H && y > -H) s.style.setProperty("--v", (1 - (1 - cl((H - y) / (H * .34))) ** 2).toFixed(3)); });
   if (zam) return; let n = 0; casti.forEach((s, i) => { if (s.getBoundingClientRect().top < H * .5) n = i; }); if (H + scrollY > root.scrollHeight - 40) n = casti.length - 1;
   ozn(n);
 };
-let cak = false; addEventListener("scroll", () => { if (zam) drz(); if (!cak) { cak = true; requestAnimationFrame(() => { cak = false; scroll(); }); } }, { passive: true }); let sir = innerWidth; addEventListener("resize", () => { scroll(); if (sir !== innerWidth) { sir = innerWidth; mer(); } }); scroll();
+let cak = false; addEventListener("scroll", () => { if (zam) drz(); if (!cak) { cak = true; requestAnimationFrame(() => { cak = false; scroll(); }); } }, { passive: true }); addEventListener("resize", scroll); scroll();
 
 // The stage. Each app tells its story in three steps; the camera goes where the work is.
 // Phones always see the whole screen, never a crop; Načas has its own recording there with bigger text.
