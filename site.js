@@ -8,8 +8,8 @@
 
   /* ---------- Language ---------- */
   const META = {
-    sk: "Kamil Hortík | B2B obchod a technické poradenstvo v Prahe. 50+ firemných klientov, technické zázemie a vlastné aplikácie.",
-    en: "Kamil Hortík | B2B sales and technical consulting in Prague. 50+ business clients, a technical background and apps I built."
+    sk: "Kamil Hortík | B2B obchod a technické poradenstvo v Prahe. 50+ firemných klientov, technické zázemie a vlastné projekty.",
+    en: "Kamil Hortík | B2B sales and technical consulting in Prague. 50+ business clients, a technical background and projects of my own."
   };
   const TITLE = { sk: "Kamil Hortík | B2B obchod a technika", en: "Kamil Hortík | B2B sales & tech" };
 
@@ -41,10 +41,15 @@
     switch (el.dataset.progress) {
       case "hero": return clamp(-r.top / (r.height * 0.9));
       case "pin": return clamp(-r.top / (r.height - vh));
+      case "path": return clamp((vh * 0.8 - r.top) / (r.height + vh * 0.15));
       case "words": return clamp((vh * 0.82 - r.top) / (r.height + vh * 0.35));
       case "parallax": return clamp((vh - r.top) / (vh + r.height));
       default: return clamp((vh - r.top) / (vh * 0.55)); // "enter": 0 at bottom edge, 1 when top reaches 45% of the viewport
     }
+  };
+  const neonStep = (stage, p) => {
+    stage.dataset.step = p < .16 ? 1 : p < .6 ? 2 : p < .76 ? 3 : 4;
+    stage.classList.toggle("is-lit", p >= .62);
   };
   let ticking = false;
   function update() {
@@ -55,6 +60,7 @@
       if (el._p !== p) {
         el._p = p;
         el.style.setProperty("--p", p.toFixed(4));
+        if (el.dataset.progress === "pin") neonStep(el.firstElementChild, p);
         if (el.dataset.progress === "words" && !reduced) {
           const spans = el.querySelectorAll(".words span");
           const n = spans.length;
@@ -72,7 +78,7 @@
   const countUp = el => {
     const to = Number(el.dataset.count), suffix = el.dataset.suffix || "";
     if (reduced) { el.textContent = to + suffix; return; }
-    const t0 = performance.now(), dur = 1400;
+    const t0 = performance.now(), dur = 800;
     const step = t => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
       el.textContent = Math.round(to * e) + suffix;
@@ -91,31 +97,21 @@
   if (saved !== "sk") setLang(saved); else splitWords();
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
-  /* ---------- Portrait tilts toward the cursor ---------- */
-  if (!reduced && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    document.querySelectorAll("[data-tilt]").forEach(wrap => {
-      const card = wrap.querySelector(".tilt");
-      wrap.addEventListener("pointermove", e => {
-        const r = wrap.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--ry", ((x - .5) * 10).toFixed(2) + "deg");
-        card.style.setProperty("--rx", ((.5 - y) * 8).toFixed(2) + "deg");
-        card.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
-        card.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
-        card.style.setProperty("--go", "1");
-      });
-      wrap.addEventListener("pointerleave", () => { ["--rx", "--ry"].forEach(k => card.style.setProperty(k, "0deg")); card.style.setProperty("--go", "0"); });
+  /* ---------- Project details open in a sheet; without JS the link just works ---------- */
+  document.querySelectorAll("[data-dialog]").forEach(a => {
+    const d = document.getElementById(a.dataset.dialog);
+    if (!d || !d.showModal) return;
+    const v = d.querySelector("video");
+    a.setAttribute("aria-haspopup", "dialog");
+    a.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      d.showModal();
+      d.scrollTop = 0;
+      if (v && !reduced) v.play().catch(() => {});
     });
-  }
-
-  /* ---------- Drag the pieces row with a mouse ---------- */
-  document.querySelectorAll(".pieces").forEach(row => {
-    let down = false, x0 = 0, s0 = 0, moved = false;
-    row.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; down = true; moved = false; x0 = e.clientX; s0 = row.scrollLeft; row.style.scrollSnapType = "none"; row.style.cursor = "grabbing"; });
-    addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - x0; if (Math.abs(dx) > 3) moved = true; row.scrollLeft = s0 - dx; });
-    addEventListener("pointerup", () => { if (!down) return; down = false; row.style.scrollSnapType = ""; row.style.cursor = ""; });
-    row.addEventListener("click", e => { if (moved) e.preventDefault(); }, true);
-    row.addEventListener("dragstart", e => e.preventDefault());
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+    d.addEventListener("close", () => { if (v) v.pause(); });
   });
 
   addEventListener("scroll", onScroll, { passive: true });
