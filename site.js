@@ -124,6 +124,7 @@
 
   // page-load stagger for the hero
   requestAnimationFrame(() => root.classList.add("loaded"));
+  setTimeout(() => document.querySelector(".hero")?.classList.add("is-in"), 2200);
 
   if (reduced || !("IntersectionObserver" in window)) {
     revealAll();

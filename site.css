@@ -84,9 +84,9 @@ p { margin: 0; }
 .hero-left { grid-column: 1; grid-row: 1; justify-self: end; text-align: left; }
 .hero-right { grid-column: 3; grid-row: 1; justify-self: start; text-align: left; }
 .hi { font-size: clamp(20px, 1.9vw, 28px); font-weight: 500; color: var(--muted); letter-spacing: -.01em; }
-.hero h1, .role { font-size: clamp(48px, 6vw, 116px); line-height: .94; letter-spacing: -.05em; font-weight: 700; margin: 10px 0 0; }
-.role-a { background: linear-gradient(180deg, #ffffff 0%, #8e8e93 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.mask { display: block; overflow: hidden; padding: .1em 0 .06em; margin: -.1em 0 -.06em; }
+.hero h1, .role { font-size: clamp(48px, 6vw, 116px); white-space: nowrap; line-height: .94; letter-spacing: -.05em; font-weight: 700; margin: 10px 0 0; }
+.role-a { background: linear-gradient(180deg, #ffffff 0%, #8e8e93 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .2em; margin-bottom: -.2em; }
+.mask { display: block; overflow: hidden; padding: .16em .04em .24em; margin: -.16em -.04em -.24em; }
 .mask > span { display: block; }
 .hero-portrait { grid-column: 2; grid-row: 1 / span 2; align-self: end; justify-self: center; margin: 0; perspective: 1400px; }
 .tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--ease-out); transform-origin: 50% 100%; will-change: transform; }
@@ -105,6 +105,16 @@ p { margin: 0; }
 .stats div { padding: 0 24px 0 0; min-width: 0; }
 .stats dt { font-size: clamp(56px, 7.4vw, 120px); background: linear-gradient(180deg, #fff 30%, #8e8e93); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
 .stats dd { margin: 14px 0 0; font-size: clamp(17px, 1.4vw, 21px); color: var(--muted); line-height: 1.35; }
+
+@media (min-width: 1500px) {
+  .nav-inner { max-width: none; padding: 0 4vw; }
+  .hero-inner { max-width: none; padding: 0 4vw; min-height: calc(100svh - 56px); }
+  .tilt img { height: calc(100svh - 80px); }
+  .hero h1, .role { font-size: clamp(96px, 6.2vw, 176px); }
+  .tilt img { max-width: 34vw; }
+  .hi { font-size: clamp(24px, 1.5vw, 30px); }
+}
+.hero.is-in .mask { overflow: visible; }
 
 /* Entrance: name from the left, role from the right, me rising in the middle */
 .js .mask > span { transform: translateY(110%); }
