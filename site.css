@@ -333,3 +333,52 @@ p { margin: 0; }
 .more-art span { width: 180px; height: 180px; margin-bottom: 64px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.25); display: grid; place-items: center; font-size: 72px; font-weight: 300; color: #a1a1a6; transition: transform .8s var(--ease-out), border-color .4s; }
 .half-more:hover .more-art span { transform: rotate(90deg); border-color: rgba(255,255,255,.5); }
 
+
+/* Portrait screens (phones, upright tablets): one full-height poster.
+   "Kamil" stands behind the head, "Hortík" in front of the sweater. */
+@media (max-aspect-ratio: 1/1) {
+  .hero { --fs: min(36vw, 17.5svh); --role: clamp(26px, 8vw, 54px); --foot: calc(var(--role) + 132px); --top: 44px; --h: max(calc(100svh - 56px), 500px);
+    --w: calc((var(--h) - var(--foot) - var(--top) - 1.62 * var(--fs)) / .614); }
+  .hero-inner { display: block; position: relative; max-width: none; height: var(--h); min-height: 0; padding: 0; }
+  .js .hero-left, .hero-left { position: static; transform: none; opacity: 1; }
+  .hero-left .hi { position: absolute; z-index: 1; top: 12px; left: 0; right: 0; text-align: center; }
+  .hero h1 { position: static; margin: 0; font-size: var(--fs); line-height: .94; letter-spacing: -.055em; }
+  .hero h1 .mask { position: absolute; left: 0; right: 0; margin: 0; text-align: center; }
+  .hero h1 .mask:first-child { z-index: 1; top: calc(var(--top) - .16em); }
+  .hero h1 .mask:last-child { z-index: 4; bottom: calc(var(--foot) - .24em); }
+  .hero-portrait { position: absolute; z-index: 2; margin: 0; left: 50%; width: var(--w); top: calc(var(--top) + .70 * var(--fs) - .046 * var(--w)); transform: translateX(-49.5%); }
+  .tilt img { width: 100%; max-width: none; height: auto; -webkit-mask-image: none; mask-image: none; }
+  .hero-inner::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: calc(var(--foot) + var(--fs)); pointer-events: none;
+    background: linear-gradient(to top, #000 0%, #000 24%, rgba(0,0,0,.72) 50%, transparent 100%); }
+  .hero-right { position: absolute; z-index: 4; left: 0; right: 0; width: 100%; justify-self: auto; bottom: 88px; margin: 0; text-align: center; }
+  .hero-right .hi { font-size: clamp(17px, 4.4vw, 26px); text-shadow: none; }
+  .role { font-size: var(--role); line-height: 1.1; letter-spacing: -.04em; margin: 2px 0 0; }
+  .role .mask { display: inline-block; vertical-align: top; }
+  .role .mask + .mask { margin-left: .16em; }
+  .hero-social { position: absolute; z-index: 4; left: var(--pad); bottom: 24px; padding: 0; flex-direction: row; gap: 12px; }
+  .hero-social a { width: 44px; height: 44px; }
+  .hero-cv { position: absolute; z-index: 4; right: var(--pad); bottom: 24px; margin: 0; height: 44px; padding: 0 20px; border-radius: 22px; background: #fff; color: #000; font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .hero-cv:hover { color: #000; }
+  .hero-glow { width: 150vw; bottom: 12%; }
+}
+@media (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  .js .hero h1 .mask:first-child { translate: 0 calc(var(--p, 0) * -48px); }
+  .js .hero h1 .mask:last-child { translate: 0 calc(var(--p, 0) * 36px); }
+  .js .hero-portrait { scale: calc(1 + var(--p, 0) * .06); transform-origin: 50% 40%; }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 350px) {
+  .hero-social { gap: 6px; }
+  .hero-cv { padding: 0 14px; font-size: 14px; }
+}
+/* Phones held sideways: the desktop composition, scaled to the height */
+@media (max-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: calc(100svh - 56px); padding-top: 0; }
+  .hero-left { grid-column: 1; grid-row: 1; justify-self: end; align-self: center; }
+  .hero-right { grid-column: 3; grid-row: 1; justify-self: start; align-self: center; text-align: left; margin: 0; }
+  .hero h1, .role { font-size: clamp(32px, 5.6vw, 52px); }
+  .hi { font-size: 17px; }
+  .hero-portrait { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .tilt img { width: auto; height: calc(100svh - 64px); max-width: 44vw; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+  .hero-social { grid-column: 1; grid-row: 2; padding: 0 0 16px; }
+  .hero-cv { grid-column: 3; grid-row: 2; margin: 0 0 24px; }
+}
