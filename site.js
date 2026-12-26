@@ -91,23 +91,6 @@
   if (saved !== "sk") setLang(saved); else splitWords();
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
-  /* ---------- Portrait tilts toward the cursor ---------- */
-  if (!reduced && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    document.querySelectorAll("[data-tilt]").forEach(wrap => {
-      const card = wrap.querySelector(".tilt");
-      wrap.addEventListener("pointermove", e => {
-        const r = wrap.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--ry", ((x - .5) * 10).toFixed(2) + "deg");
-        card.style.setProperty("--rx", ((.5 - y) * 8).toFixed(2) + "deg");
-        card.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
-        card.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
-        card.style.setProperty("--go", "1");
-      });
-      wrap.addEventListener("pointerleave", () => { ["--rx", "--ry"].forEach(k => card.style.setProperty(k, "0deg")); card.style.setProperty("--go", "0"); });
-    });
-  }
-
   /* ---------- Drag the pieces row with a mouse ---------- */
   document.querySelectorAll(".pieces").forEach(row => {
     let down = false, x0 = 0, s0 = 0, moved = false;
@@ -124,7 +107,6 @@
 
   // page-load stagger for the hero
   requestAnimationFrame(() => root.classList.add("loaded"));
-  setTimeout(() => document.querySelector(".hero")?.classList.add("is-in"), 2200);
 
   if (reduced || !("IntersectionObserver" in window)) {
     revealAll();
