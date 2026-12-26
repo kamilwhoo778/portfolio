@@ -134,7 +134,7 @@ p { margin: 0; }
 .work-intro h2 { font-size: clamp(44px, 7vw, 96px); letter-spacing: -.045em; line-height: 1; font-weight: 700; margin-top: 10px; }
 .work-intro > p:last-child { font-size: clamp(20px, 2.2vw, 26px); color: var(--muted); max-width: 30em; margin: 22px auto 0; line-height: 1.4; }
 
-.tile { padding: clamp(72px, 12vh, 128px) 0; text-align: center; overflow: hidden; }
+.tile { padding: clamp(72px, 12vh, 128px) 0; text-align: center; overflow-x: clip; }
 .tile-soft { background: var(--bg-soft); }
 .tile-copy h2 { font-size: clamp(40px, 6vw, 80px); letter-spacing: -.045em; line-height: 1.02; font-weight: 700; max-width: 14ch; margin: 10px auto 0; }
 .tile-copy > p:not(.eyebrow) { font-size: clamp(20px, 2.1vw, 24px); color: var(--muted); max-width: 30em; margin: 22px auto 0; line-height: 1.45; }
@@ -269,4 +269,59 @@ p { margin: 0; }
   .section-head p { color: var(--muted); font-size: 20px; margin-top: 12px; max-width: 34em; }
   .about { grid-template-columns: 1fr; }
     .facts div { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ---------- Project videos: a screen that lies back and stands up as you scroll ---------- */
+.stage { max-width: 1080px; margin: clamp(44px, 7vh, 72px) auto 0; perspective: 1600px; text-align: center; }
+.stage-screen { position: relative; border-radius: 22px; overflow: hidden; background: #0b0b0c;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 60px 120px -40px rgba(0,0,0,.9), 0 -1px 0 rgba(255,255,255,.18) inset;
+  transform-origin: 50% 100%; transform: rotateX(calc((1 - var(--p, 1)) * 28deg)) scale(calc(.9 + var(--p, 1) * .1)); opacity: calc(.3 + var(--p, 1) * .7); will-change: transform; }
+.stage-screen video { display: block; width: 100%; height: auto; }
+.stage-sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.10), transparent 32%); mix-blend-mode: screen; }
+.stage figcaption { margin-top: 18px; font-size: 17px; color: var(--muted); }
+.stage::after { content: ""; display: block; height: 60px; margin: -1px 6% 0; background: radial-gradient(50% 100% at 50% 0, rgba(255,255,255,.06), transparent 70%); }
+.half-art video { display: block; width: 100%; height: auto; border-radius: 16px 0 0 0; box-shadow: 0 -20px 50px -30px rgba(0,0,0,.6); transition: transform .8s var(--ease-out); }
+.half:hover .half-art video { transform: translateY(-8px); }
+
+/* ---------- Fizual: logo turns into a neon sign (scroll driven, --p 0..1) ---------- */
+.neon-scene { position: relative; height: 260vh; margin-top: clamp(32px, 5vh, 56px); }
+.neon-sticky { position: sticky; top: 56px; height: calc(100vh - 56px); display: grid; place-items: center; }
+.neon-stage { --a: clamp(0, calc((var(--p, 0) - .12) / .25), 1); --b: clamp(0, calc((var(--p, 0) - .38) / .3), 1); --c: clamp(0, calc((var(--p, 0) - .68) / .2), 1);
+  position: relative; width: min(1080px, 92vw); aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; background: #f3f1ec; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 60px 120px -40px rgba(0,0,0,.9); }
+.neon-wall { position: absolute; inset: 0; background: radial-gradient(70% 70% at 50% 45%, #2a2b2e, #111214 70%); opacity: var(--a); }
+.neon-wall::after { content: ""; position: absolute; inset: 0; background: radial-gradient(45% 40% at 50% 48%, rgba(255,60,60,.35), transparent 70%); opacity: var(--c); }
+.neon-paper { position: absolute; inset: 14% 18%; background: #fff; border-radius: 10px; box-shadow: 0 20px 50px -24px rgba(0,0,0,.35); opacity: calc(1 - var(--a)); transform: scale(calc(1 + var(--a) * .08)); }
+.neon-paper span { position: absolute; left: 14px; top: 10px; font-size: 13px; color: #8a8a8e; font-weight: 500; }
+.neon-logo { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12% 10%; overflow: visible; }
+.neon-logo text { font-family: inherit; font-weight: 800; font-size: 190px; letter-spacing: -6px; }
+.logo-fill { fill: #111; opacity: calc(1 - var(--a)); }
+.acrylic { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.22); stroke-width: 2; opacity: var(--b); }
+.tube { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--b)); }
+.tube-w { stroke: #fff6ee; stroke-width: 5; filter: url(#glowW); opacity: calc(.15 + var(--a) * .85); }
+.tube-r { stroke: #ff2d2d; stroke-width: 10; filter: url(#glowR); }
+.neon-stage .tube-w { stroke: color-mix(in srgb, #fff6ee calc(var(--c) * 100%), #8c8c90); }
+.neon-stage .tube-r { stroke: color-mix(in srgb, #ff2d2d calc(var(--c) * 100%), #6b6b70); }
+.neon-stage[data-lit] .tube { animation: flicker 1.1s steps(1) 1; }
+@keyframes flicker { 0%, 12%, 26%, 40% { opacity: .25; } 6%, 18%, 32%, 100% { opacity: 1; } }
+.neon-steps { position: absolute; left: 24px; bottom: 20px; margin: 0; padding: 0; list-style: none; display: flex; gap: 8px; flex-wrap: wrap; }
+.neon-steps li { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.55); color: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: color .4s, background .4s; }
+.neon-steps li:nth-child(1) { color: #fff; }
+.neon-stage[data-step="2"] .neon-steps li:nth-child(2), .neon-stage[data-step="3"] .neon-steps li:nth-child(2), .neon-stage[data-step="3"] .neon-steps li:nth-child(3) { color: #fff; }
+.neon-price { position: absolute; right: 24px; bottom: 20px; margin: 0; text-align: right; color: #fff; opacity: var(--c); transform: translateY(calc((1 - var(--c)) * 14px)); }
+.neon-price span { display: block; font-size: 13px; color: #a1a1a6; letter-spacing: .06em; text-transform: uppercase; }
+.neon-price b { font-size: clamp(28px, 3.4vw, 44px); letter-spacing: -.03em; }
+@media (max-width: 760px) {
+  .neon-scene { height: 220vh; }
+  .neon-stage { aspect-ratio: 4 / 5; }
+  .neon-logo { padding: 30% 4%; }
+  .neon-paper { inset: 28% 6%; }
+  .neon-steps { left: 12px; right: 12px; bottom: 76px; }
+  .neon-steps li { font-size: 12px; }
+  .neon-price { right: 16px; bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon-scene { height: auto; }
+  .neon-sticky { position: static; height: auto; padding: 40px 0; }
+  .neon-stage { --a: 1; --b: 1; --c: 1; }
+  .stage-screen { transform: none; opacity: 1; }
 }

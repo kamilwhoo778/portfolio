@@ -108,6 +108,33 @@
     });
   }
 
+  /* ---------- Demo videos play only while on screen ---------- */
+  const vids = document.querySelectorAll("video.demo");
+  if ("IntersectionObserver" in window) {
+    const vio = new IntersectionObserver(entries => entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { if (v.preload === "none") { v.preload = "auto"; v.load(); } if (!reduced) v.play().catch(() => {}); }
+      else v.pause();
+    }), { threshold: 0.35 });
+    vids.forEach(v => vio.observe(v));
+  }
+
+  /* ---------- Neon scene: step labels and one flicker when it lights up ---------- */
+  const neonScene = document.querySelector(".neon-scene");
+  const neonStage = document.querySelector(".neon-stage");
+  if (neonScene && neonStage) {
+    const syncNeon = () => {
+      const p = parseFloat(neonScene.style.getPropertyValue("--p")) || 0;
+      neonStage.style.setProperty("--p", p);
+      const step = p > .68 ? 3 : p > .38 ? 2 : 1;
+      if (neonStage.dataset.step !== String(step)) neonStage.dataset.step = step;
+      if (step === 3 && !neonStage.hasAttribute("data-lit")) neonStage.setAttribute("data-lit", "");
+      if (p < .5 && neonStage.hasAttribute("data-lit")) neonStage.removeAttribute("data-lit");
+    };
+    addEventListener("scroll", () => requestAnimationFrame(syncNeon), { passive: true });
+    syncNeon();
+  }
+
   /* ---------- Drag the pieces row with a mouse ---------- */
   document.querySelectorAll(".pieces").forEach(row => {
     let down = false, x0 = 0, s0 = 0, moved = false;
