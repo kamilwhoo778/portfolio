@@ -108,17 +108,6 @@
     });
   }
 
-  /* ---------- Demo videos play only while on screen ---------- */
-  const vids = document.querySelectorAll("video.demo");
-  if ("IntersectionObserver" in window) {
-    const vio = new IntersectionObserver(entries => entries.forEach(e => {
-      const v = e.target;
-      if (e.isIntersecting) { if (v.preload === "none") { v.preload = "auto"; v.load(); } if (!reduced) v.play().catch(() => {}); }
-      else v.pause();
-    }), { threshold: 0.35 });
-    vids.forEach(v => vio.observe(v));
-  }
-
   /* ---------- Drag the pieces row with a mouse ---------- */
   document.querySelectorAll(".pieces").forEach(row => {
     let down = false, x0 = 0, s0 = 0, moved = false;
@@ -135,7 +124,6 @@
 
   // page-load stagger for the hero
   requestAnimationFrame(() => root.classList.add("loaded"));
-  setTimeout(() => document.querySelector(".hero")?.classList.add("is-scrolled-in"), 1900);
 
   if (reduced || !("IntersectionObserver" in window)) {
     revealAll();
