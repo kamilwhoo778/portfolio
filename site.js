@@ -12,6 +12,9 @@ if (!reduced) {
   }), { rootMargin: "0px 0px -9% 0px" });
   requestAnimationFrame(() => $$(".sc h2, .od").forEach(e => po.observe(e)));
 }
+// he ducks behind the numbers once the hero is mostly gone and comes back up when it returns;
+// one timed move, never tied to the finger, so it cannot stutter
+if (!reduced) new IntersectionObserver(([e]) => { const k = $(".kto").classList; if (e.intersectionRatio < .4) k.add("dole"); else if (e.intersectionRatio > .55) k.remove("dole"); }, { threshold: [.4, .55] }).observe($(".uv"));
 const lesk = a => { a.classList.remove("lesk"); a.offsetWidth; a.classList.add("lesk"); };
 // numbers count up once
 if (!reduced) $$("[data-n]").forEach((e, i) => { const n = +e.dataset.n, s = e.dataset.s, t0 = performance.now() + 250 + i * 110; e.textContent = "0" + s; const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1100)); e.textContent = Math.round(n * (1 - (1 - p) ** 4)) + s; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -32,7 +35,6 @@ const drz = () => { clearTimeout(zam); zam = setTimeout(() => { zam = 0; scroll(
 taby.forEach((a, i) => a.addEventListener("click", () => { ozn(i); drz(); }));
 const scroll = () => {
   const H = innerHeight;
-  if (!reduced) root.style.setProperty("--s", cl(scrollY / H * 1.1).toFixed(3));
   if (!reduced) sc.forEach(s => { const y = $(".obal", s).getBoundingClientRect().top; if (y < H && y > -H) s.style.setProperty("--v", (1 - (1 - cl((H - y) / (H * .34))) ** 2).toFixed(3)); });
   if (zam) return; let n = 0; casti.forEach((s, i) => { if (s.getBoundingClientRect().top < H * .5) n = i; }); if (H + scrollY > root.scrollHeight - 40) n = casti.length - 1;
   ozn(n);
