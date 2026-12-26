@@ -32,6 +32,7 @@ const drz = () => { clearTimeout(zam); zam = setTimeout(() => { zam = 0; scroll(
 taby.forEach((a, i) => a.addEventListener("click", () => { ozn(i); drz(); }));
 const scroll = () => {
   const H = innerHeight;
+  if (!reduced) root.style.setProperty("--s", cl(scrollY / H * 1.1).toFixed(3));
   if (!reduced) sc.forEach(s => { const y = $(".obal", s).getBoundingClientRect().top; if (y < H && y > -H) s.style.setProperty("--v", (1 - (1 - cl((H - y) / (H * .34))) ** 2).toFixed(3)); });
   if (zam) return; let n = 0; casti.forEach((s, i) => { if (s.getBoundingClientRect().top < H * .5) n = i; }); if (H + scrollY > root.scrollHeight - 40) n = casti.length - 1;
   ozn(n);
