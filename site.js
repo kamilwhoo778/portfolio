@@ -23,7 +23,7 @@ if (!reduced) $$("[data-n]").forEach((e, i) => { const n = +e.dataset.n, s = e.d
 const TX = $$("[data-en]").map(e => [e, e.textContent.replace(/(^|\s)([a-z]) /gi, "$1$2\u00a0"), e.dataset.en]); let L = "sk";
 const jazyk = l => { L = l; root.lang = l; TX.forEach(([e, sk, en]) => { e.textContent = l === "en" ? en : sk; }); $$(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l)); try { localStorage.setItem("jazyk", l); } catch {} };
 
-$$(".seg button").forEach(b => { b.onclick = () => jazyk(b.dataset.l); });
+$(".seg button[data-l]").forEach(b => { b.onclick = () => jazyk(b.dataset.l); });
 let ul = "sk"; try { ul = localStorage.getItem("jazyk") || "sk"; } catch {} jazyk(ul);
 
 // windows drift in with the scroll; tab bar follows
@@ -98,4 +98,31 @@ syncLanguageA11y();
 document.querySelectorAll(".ram").forEach(r => {
   r.setAttribute("aria-pressed", "false");
   r.addEventListener("click", () => r.setAttribute("aria-pressed", String(!r.querySelector("video")?.paused)));
+});
+
+
+/* Reveal the long-form case studies as they enter the viewport. */
+const caseCards = $$(".case-card");
+if (reduced || !("IntersectionObserver" in window)) {
+  caseCards.forEach(card => card.classList.add("case-in"));
+} else {
+  const caseObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("case-in");
+      caseObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+  caseCards.forEach(card => caseObserver.observe(card));
+}
+
+/* Keep demo controls truthful for keyboard and assistive-technology users. */
+$$(".ram").forEach(ram => {
+  const video = $("video", ram);
+  if (!video) return;
+  const sync = () => ram.setAttribute("aria-pressed", String(!video.paused));
+  video.addEventListener("play", sync);
+  video.addEventListener("pause", sync);
+  video.addEventListener("ended", sync);
+  sync();
 });
