@@ -66,3 +66,36 @@ const sceny = $$(".ram").map(ram => {
 });
 // iPhone in Low Power Mode refuses autoplay until the first touch
 addEventListener("touchend", () => sceny.forEach(h => h()), { passive: true });
+
+
+/* Accessible appearance switch; system preference remains the default. */
+const themeButton = document.querySelector("[data-theme-toggle]");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const applyTheme = value => {
+  if (value === "system") root.removeAttribute("data-theme");
+  else root.dataset.theme = value;
+  const dark = value === "dark" || (value === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (themeButton) {
+    themeButton.setAttribute("aria-pressed", String(value === "dark"));
+    themeButton.setAttribute("aria-label", value === "dark" ? "Prepnúť na svetlý vzhľad" : "Prepnúť na tmavý vzhľad");
+    themeButton.textContent = dark ? "☼" : "◐";
+  }
+  if (themeMeta) themeMeta.setAttribute("content", dark ? "#09090b" : "#f7f8fc");
+};
+let savedTheme = "system";
+try { savedTheme = localStorage.getItem("portfolio-theme") || "system"; } catch {}
+applyTheme(savedTheme);
+themeButton?.addEventListener("click", () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("portfolio-theme", next); } catch {}
+});
+const languageGroup = document.querySelector(".seg");
+const syncLanguageA11y = () => languageGroup?.setAttribute("aria-label", L === "en" ? "Language" : "Jazyk");
+document.querySelectorAll(".seg button[data-l]").forEach(b => b.addEventListener("click", syncLanguageA11y));
+syncLanguageA11y();
+/* Keep the custom demo control state exposed to assistive technology. */
+document.querySelectorAll(".ram").forEach(r => {
+  r.setAttribute("aria-pressed", "false");
+  r.addEventListener("click", () => r.setAttribute("aria-pressed", String(!r.querySelector("video")?.paused)));
+});
