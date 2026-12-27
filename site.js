@@ -86,7 +86,8 @@ let savedTheme = "system";
 try { savedTheme = localStorage.getItem("portfolio-theme") || "system"; } catch {}
 applyTheme(savedTheme);
 themeButton?.addEventListener("click", () => {
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  const currentlyDark = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const next = currentlyDark ? "light" : "dark";
   applyTheme(next);
   try { localStorage.setItem("portfolio-theme", next); } catch {}
 });
