@@ -173,9 +173,10 @@ body::before{content:"";position:fixed;z-index:20;inset:0 0 auto;height:calc(env
 <style id="portfolio-refresh">
 /* Art direction refresh — retain the original Apple-inspired identity. */
 :root{--accent:#2563eb;--accent-soft:color-mix(in srgb,var(--accent) 10%,transparent)}
-html{scroll-snap-type:y proximity}
-@media(min-width:900px){html{scroll-snap-type:y proximity}}
-@media(max-height:680px){html{scroll-snap-type:y proximity}}
+/* Restore the original one-screen-per-section snap behaviour. The long
+   .volne area remains freely scrollable as a single snap destination. */
+html{scroll-snap-type:y mandatory;scroll-padding-top:0}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:y proximity}}
 .uv{isolation:isolate;background:radial-gradient(ellipse at 75% 30%,color-mix(in srgb,var(--blue) 9%,transparent),transparent 42%),linear-gradient(145deg,light-dark(#f7f8fc,#09090b),var(--bg) 70%)}
 .uv::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.34;pointer-events:none;background-image:radial-gradient(light-dark(#9ca3af55,#ffffff24) .7px,transparent .7px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent,black 70%)}
 .uv h1{max-width:10.5em;margin-inline:auto;letter-spacing:-.065em}
@@ -215,13 +216,14 @@ html{scroll-snap-type:y proximity}
 
 <style id="case-study-system">
 /* Editorial case studies: one consistent grid, restrained project accents. */
-.case-studies{padding:clamp(76px,10vw,144px) max(22px,calc((100vw - 1120px)/2));background:var(--group);color:var(--ink)}
+.case-studies{position:relative;isolation:isolate;padding:clamp(76px,10vw,144px) max(22px,calc((100vw - 1120px)/2));background:light-dark(#f2f2f7,#111216);color:var(--ink)}
+.case-studies::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 12% 12%,light-dark(#007aff0c,#438bff12),transparent 42%),radial-gradient(ellipse at 92% 78%,light-dark(#8b5cf60b,#9b7aff10),transparent 38%)}
 .case-intro{max-width:760px;margin:0 auto clamp(34px,5vw,68px);text-align:center}
 .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:750;color:var(--blue);margin-bottom:18px}
 .case-intro h2{font-size:clamp(36px,5.4vw,68px);letter-spacing:-.065em;line-height:1.02;max-width:12em;margin:0 auto 18px}
 .case-intro>p:last-child{font-size:clamp(17px,1.8vw,21px);line-height:1.5;color:var(--soft);max-width:38em;margin:auto}
 .case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.case-card{position:relative;display:flex;flex-direction:column;min-height:390px;padding:clamp(22px,3vw,34px);border:1px solid var(--line);border-radius:26px;background:var(--cell);overflow:hidden;isolation:isolate;box-shadow:0 12px 40px #00000008;transition:transform .35s ease,box-shadow .35s ease}
+.case-card{position:relative;display:flex;flex-direction:column;min-height:390px;padding:clamp(22px,3vw,34px);border:1px solid var(--line);border-radius:26px;background:light-dark(#fff,#202126);overflow:hidden;isolation:isolate;box-shadow:0 12px 40px #00000008;transition:transform .35s ease,box-shadow .35s ease}
 .case-card::before{content:"";position:absolute;z-index:-1;right:-95px;top:-125px;width:250px;height:250px;border-radius:50%;background:var(--case-accent);opacity:.11;filter:blur(2px)}
 .case-top{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:11px;font-weight:750;letter-spacing:.13em}
 .case-top a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fill);font-size:20px;transition:transform .3s,background .3s}
