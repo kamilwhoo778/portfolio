@@ -74,8 +74,12 @@ if 'prefers-reduced-motion:reduce' not in source:
     errors.append("Missing reduced-motion CSS fallback")
 if source.count('data-en=') < 30:
     errors.append("Expected bilingual copy across the portfolio")
-if 'id="pribehy"' not in source:
-    errors.append("Missing case-study section anchor")
+if 'class="uv hero-v2"' not in source:
+    errors.append("Missing Hero 2.0 section")
+if 'hero-2-motion' not in source or 'hero-tag' not in source:
+    errors.append("Missing Hero 2.0 motion design")
+if 'case-studies' in source:
+    errors.append("Removed case-study section is still present")
 
 if errors:
     print("\n".join("FAIL: " + e for e in errors))
