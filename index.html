@@ -295,12 +295,38 @@ body::before{content:"";position:fixed;z-index:20;inset:0 0 auto;height:calc(env
 @media(min-width:900px){
  .lista .seg{top:50%!important;right:9px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important}
 }
+
+/* Language and theme controls are a sibling of the dock to avoid Safari fixed/backdrop containing-block bugs. */
+.seg{
+ position:fixed!important;
+ z-index:90!important;
+ top:calc(env(safe-area-inset-top) + 12px)!important;
+ right:max(16px,calc((100vw - 1120px)/2 + 10px))!important;
+ left:auto!important;
+ bottom:auto!important;
+ transform:none!important;
+ display:flex!important;
+ align-items:center;
+ gap:2px;
+ padding:3px!important;
+ border:1px solid var(--line)!important;
+ border-radius:16px!important;
+ background:var(--glass)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(1.8)!important;
+ backdrop-filter:blur(20px) saturate(1.8)!important;
+ box-shadow:0 6px 24px #00000014!important;
+}
+.seg button{min-width:38px!important;width:auto!important;height:34px!important;padding:0 9px!important;border-radius:11px!important;font-size:12px!important}
+.seg button::after{display:none!important}
+.seg .theme-toggle{min-width:34px!important}
+@media(min-width:900px){.seg{top:calc(env(safe-area-inset-top) + 20px)!important}}
 </style>
 <nav class="lista" aria-label="Navigácia"><i></i>
 <a href="#domov"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.100 3.300a1.500 1.500 0 0 1 1.800 0l8 6.200c.4.300.6.700.6 1.200V19a2 2 0 0 1-2 2h-4.500v-6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v6H4.500a2 2 0 0 1-2-2v-8.300c0-.500.200-.900.600-1.200l8-6.200Z"/></svg><span data-en="Home">Domov</span></a>
 <a href="#projekty"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a3 3 0 0 1 3-3h2.500a3 3 0 0 1 3 3v2.500a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6Zm9.500 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3v2.500a3 3 0 0 1-3 3h-2.500a3 3 0 0 1-3-3V6ZM3 15.500a3 3 0 0 1 3-3h2.500a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2.500Zm9.500 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3h-2.500a3 3 0 0 1-3-3v-2.500Z"/></svg><span data-en="Apps">Appky</span></a>
 <a href="#ja"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.700 4.700 0 1 0 0-9.400A4.700 4.700 0 0 0 12 12Zm0 1.800c-4.700 0-8.700 2.700-8.700 6 0 1 .800 1.700 1.800 1.700h13.800c1 0 1.800-.700 1.800-1.700 0-3.300-4-6-8.700-6Z"/></svg><span data-en="Me">O mne</span></a>
-<a href="#kontakt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 5h15c.7 0 1.3.3 1.8.7L12 13 2.700 5.700C3.200 5.300 3.800 5 4.500 5ZM2 7.600l9.400 7.300c.4.3.9.3 1.200 0L22 7.600v9A2.500 2.500 0 0 1 19.500 19h-15A2.500 2.500 0 0 1 2 16.600v-9Z"/></svg><span data-en="Contact">Kontakt</span></a><div class="seg" role="group" aria-label="Jazyk / Language"><button type="button" data-l="sk" aria-pressed="true">SK</button><button type="button" data-l="en" aria-pressed="false">EN</button><button type="button" class="theme-toggle" data-theme-toggle aria-label="Prepnúť vzhľad" aria-pressed="false">◐</button></div></nav>
+<a href="#kontakt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 5h15c.7 0 1.3.3 1.8.7L12 13 2.700 5.700C3.200 5.300 3.800 5 4.500 5ZM2 7.600l9.400 7.300c.4.3.9.3 1.200 0L22 7.600v9A2.500 2.500 0 0 1 19.500 19h-15A2.500 2.500 0 0 1 2 16.600v-9Z"/></svg><span data-en="Contact">Kontakt</span></a></nav>
+<div class="seg" role="group" aria-label="Jazyk / Language"><button type="button" data-l="sk" aria-pressed="true">SK</button><button type="button" data-l="en" aria-pressed="false">EN</button><button type="button" class="theme-toggle" data-theme-toggle aria-label="Prepnúť vzhľad" aria-pressed="false">◐</button></div>
 <script type="module" src="site.js?v=0680a7ae39"></script>
 
 <style id="portfolio-refresh">
