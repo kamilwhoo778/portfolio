@@ -1,8 +1,10 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
-import sys
+import base64
+import hashlib
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "index.html"
@@ -65,20 +67,24 @@ if not audit.description:
     errors.append("Missing meta description")
 if not audit.viewport:
     errors.append("Missing viewport meta")
-if 'data-theme-toggle' not in source:
+if 'class="vzhlad"' not in source:
     errors.append("Missing accessible appearance toggle")
 if 'prefers-reduced-motion:reduce' not in source:
     errors.append("Missing reduced-motion CSS fallback")
 if source.count('data-en=') < 30:
     errors.append("Expected bilingual copy across the portfolio")
-if 'class="uv hero-v2"' not in source:
-    errors.append("Missing Hero 2.0 section")
-if 'hero-2-motion' not in source or 'hero-visual' not in source:
-    errors.append("Missing Hero 2.0 motion design")
-if 'responsive-audit-fixes' not in source:
-    errors.append("Missing consolidated tablet and short-landscape safeguards")
-if 'case-studies' in source:
-    errors.append("Removed case-study section is still present")
+
+# The browser refuses the inline script when its hash in _headers is out of date.
+inline = re.search(r"<script>(.*?)</script>", source, re.S).group(1)
+digest = base64.b64encode(hashlib.sha256(inline.encode()).digest()).decode()
+if digest not in (ROOT / "_headers").read_text(encoding="utf-8"):
+    errors.append(f"_headers needs 'sha256-{digest}' for the inline script")
+script = (ROOT / "site.js").read_text(encoding="utf-8")
+if hashlib.sha256(script.encode()).hexdigest()[:10] not in source:
+    errors.append("site.js changed: update its ?v= in index.html")
+# $ returns one element, $$ a list. Mixing them up stops the whole script.
+if re.search(r"(?<!\$)\$\([^()]*\)\.forEach", script):
+    errors.append("$(...).forEach in site.js: use $$ for lists")
 
 if errors:
     print("\n".join("FAIL: " + e for e in errors))

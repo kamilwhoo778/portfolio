@@ -19,11 +19,17 @@ const lesk = a => { a.classList.remove("lesk"); a.offsetWidth; a.classList.add("
 // numbers count up once
 if (!reduced) $$("[data-n]").forEach((e, i) => { const n = +e.dataset.n, s = e.dataset.s, t0 = performance.now() + 250 + i * 110; e.textContent = "0" + s; const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1100)); e.textContent = Math.round(n * (1 - (1 - p) ** 4)) + s; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
 
+// look: follows the system until someone picks one
+const vzhlad = $(".vzhlad"), system = matchMedia("(prefers-color-scheme: dark)"), tmavy = () => (root.dataset.theme || (system.matches ? "dark" : "light")) === "dark";
+const ukazVzhlad = () => { vzhlad.setAttribute("aria-pressed", tmavy()); if (root.dataset.theme) $$('meta[name="theme-color"]').forEach(m => { m.content = tmavy() ? "#000000" : "#ffffff"; }); };
+vzhlad.onclick = () => { root.dataset.theme = tmavy() ? "light" : "dark"; ukazVzhlad(); try { localStorage.setItem("portfolio-theme", root.dataset.theme); } catch {} };
+system.addEventListener("change", ukazVzhlad); ukazVzhlad();
+
 // language
 const TX = $$("[data-en]").map(e => [e, e.textContent.replace(/(^|\s)([a-z]) /gi, "$1$2\u00a0"), e.dataset.en]); let L = "sk";
-const jazyk = l => { L = l; root.lang = l; TX.forEach(([e, sk, en]) => { e.textContent = l === "en" ? en : sk; }); $$(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l)); try { localStorage.setItem("jazyk", l); } catch {} };
+const jazyk = l => { L = l; root.lang = l; TX.forEach(([e, sk, en]) => { e.textContent = l === "en" ? en : sk; }); $$("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l)); vzhlad.setAttribute("aria-label", l === "en" ? "Dark appearance" : "Tmavý vzhľad"); try { localStorage.setItem("jazyk", l); } catch {} };
 
-$(".seg button[data-l]").forEach(b => { b.onclick = () => jazyk(b.dataset.l); });
+$$("[data-l]").forEach(b => { b.onclick = () => jazyk(b.dataset.l); });
 let ul = "sk"; try { ul = localStorage.getItem("jazyk") || "sk"; } catch {} jazyk(ul);
 
 // windows drift in with the scroll; tab bar follows
@@ -53,6 +59,7 @@ const sceny = $$(".ram").map(ram => {
     kr.forEach((li, i) => { const a = step[i], b = step[i + 1] ?? d; li.style.setProperty("--p", cl((t - a) / (b - a)).toFixed(3)); li.className = t >= a && (t < b || i === 2) ? "ma" : ""; });
     raf = v.paused ? 0 : requestAnimationFrame(kresli);
   };
+  for (const e of ["play", "pause"]) v.addEventListener(e, () => ram.setAttribute("aria-pressed", !v.paused));
   const hraj = () => { if (vidno && !stop) v.play().catch(() => {}); };
   v.addEventListener("play", () => { if (!raf) kresli(); });
   // dissolve back to the first frame instead of a jump
@@ -66,64 +73,3 @@ const sceny = $$(".ram").map(ram => {
 });
 // iPhone in Low Power Mode refuses autoplay until the first touch
 addEventListener("touchend", () => sceny.forEach(h => h()), { passive: true });
-
-
-/* Accessible appearance switch; system preference remains the default. */
-const themeButton = document.querySelector("[data-theme-toggle]");
-const themeMeta = document.querySelector('meta[name="theme-color"]');
-const applyTheme = value => {
-  if (value === "system") root.removeAttribute("data-theme");
-  else root.dataset.theme = value;
-  const dark = value === "dark" || (value === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  if (themeButton) {
-    themeButton.setAttribute("aria-pressed", String(value === "dark"));
-    themeButton.setAttribute("aria-label", value === "dark" ? "Prepnúť na svetlý vzhľad" : "Prepnúť na tmavý vzhľad");
-    themeButton.textContent = dark ? "☼" : "◐";
-  }
-  if (themeMeta) themeMeta.setAttribute("content", dark ? "#09090b" : "#f7f8fc");
-};
-let savedTheme = "system";
-try { savedTheme = localStorage.getItem("portfolio-theme") || "system"; } catch {}
-applyTheme(savedTheme);
-themeButton?.addEventListener("click", () => {
-  const currentlyDark = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-  const next = currentlyDark ? "light" : "dark";
-  applyTheme(next);
-  try { localStorage.setItem("portfolio-theme", next); } catch {}
-});
-const languageGroup = document.querySelector(".seg");
-const syncLanguageA11y = () => languageGroup?.setAttribute("aria-label", L === "en" ? "Language" : "Jazyk");
-document.querySelectorAll(".seg button[data-l]").forEach(b => b.addEventListener("click", syncLanguageA11y));
-syncLanguageA11y();
-/* Keep the custom demo control state exposed to assistive technology. */
-document.querySelectorAll(".ram").forEach(r => {
-  r.setAttribute("aria-pressed", "false");
-  r.addEventListener("click", () => r.setAttribute("aria-pressed", String(!r.querySelector("video")?.paused)));
-});
-
-
-/* Reveal the long-form case studies as they enter the viewport. */
-const caseCards = $$(".case-card");
-if (reduced || !("IntersectionObserver" in window)) {
-  caseCards.forEach(card => card.classList.add("case-in"));
-} else {
-  const caseObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("case-in");
-      caseObserver.unobserve(entry.target);
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
-  caseCards.forEach(card => caseObserver.observe(card));
-}
-
-/* Keep demo controls truthful for keyboard and assistive-technology users. */
-$$(".ram").forEach(ram => {
-  const video = $("video", ram);
-  if (!video) return;
-  const sync = () => ram.setAttribute("aria-pressed", String(!video.paused));
-  video.addEventListener("play", sync);
-  video.addEventListener("pause", sync);
-  video.addEventListener("ended", sync);
-  sync();
-});
