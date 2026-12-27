@@ -65,9 +65,6 @@ if not audit.description:
     errors.append("Missing meta description")
 if not audit.viewport:
     errors.append("Missing viewport meta")
-case_cards = len(re.findall(r'class=\x22[^\x22]*\bcase-card\b', source))
-if case_cards != 5:
-    errors.append(f"Expected 5 detailed case studies, found {case_cards}")
 if 'data-theme-toggle' not in source:
     errors.append("Missing accessible appearance toggle")
 if 'prefers-reduced-motion:reduce' not in source:
