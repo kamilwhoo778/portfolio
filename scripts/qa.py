@@ -74,6 +74,9 @@ if 'prefers-reduced-motion:reduce' not in source:
 if source.count('data-en=') < 30:
     errors.append("Expected bilingual copy across the portfolio")
 
+if re.search("[\u2013\u2014]", source):
+    errors.append("No dashes in the copy")
+
 # The browser refuses the inline script when its hash in _headers is out of date.
 inline = re.search(r"<script>(.*?)</script>", source, re.S).group(1)
 digest = base64.b64encode(hashlib.sha256(inline.encode()).digest()).decode()
