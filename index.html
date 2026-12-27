@@ -425,5 +425,29 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:0}
 @media(prefers-reduced-motion:reduce){.hero-visual img{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="responsive-audit-fixes">
+/* Consolidated tablet and short-landscape safeguards. */
+@media(max-width:899px){
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:641px) and (max-width:899px) and (orientation:landscape){
+  .hero-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-height:520px) and (max-width:899px){
+  .hero-v2{
+    padding-top:calc(env(safe-area-inset-top) + 52px)!important;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 76px)!important;
+  }
+  .hero-v2 .hero-description{margin:8px 0 10px!important}
+  .hero-v2 .hero-visual{height:clamp(112px,27svh,155px)!important;min-height:112px!important;margin-top:6px!important}
+  .hero-v2 .hero-stats{margin-top:8px!important}
+  .hero-v2 .hero-stats>div{min-height:48px;padding:7px 9px}
+  .hero-v2 .hero-stats dt{font-size:23px}
+  .hero-v2 .hero-stats dd{font-size:10px}
+  .hero-v2 .pill{min-height:38px}
+}
+</style>
+
 </body>
 </html>
