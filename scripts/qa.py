@@ -2,6 +2,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import sys
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "index.html"
@@ -44,7 +45,8 @@ class Audit(HTMLParser):
             self.assets.append(path)
 
 audit = Audit()
-audit.feed(HTML.read_text(encoding="utf-8"))
+source = HTML.read_text(encoding="utf-8")
+audit.feed(source)
 errors = []
 duplicates = sorted({item for item in audit.ids if audit.ids.count(item) > 1})
 if duplicates:
@@ -63,6 +65,17 @@ if not audit.description:
     errors.append("Missing meta description")
 if not audit.viewport:
     errors.append("Missing viewport meta")
+case_cards = len(re.findall(r'class=["'][^"']*\bcase-card\b', source))
+if case_cards != 5:
+    errors.append(f"Expected 5 detailed case studies, found {case_cards}")
+if 'data-theme-toggle' not in source:
+    errors.append("Missing accessible appearance toggle")
+if 'prefers-reduced-motion:reduce' not in source:
+    errors.append("Missing reduced-motion CSS fallback")
+if source.count('data-en=') < 30:
+    errors.append("Expected bilingual copy across the portfolio")
+if 'id="pribehy"' not in source:
+    errors.append("Missing case-study section anchor")
 
 if errors:
     print("\n".join("FAIL: " + e for e in errors))
