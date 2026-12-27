@@ -177,6 +177,45 @@ body::before{content:"";position:fixed;z-index:20;inset:0 0 auto;height:calc(env
  .konec{min-height:calc(100svh - 52px)!important;padding-block:40px!important}
 }
 @media(min-width:900px) and (hover:hover){.lista a:hover{color:var(--ink);background:var(--fill)}}
+
+/* Tablet and phone composition: start near the top, keep stats clear of the dock. */
+@media(max-width:899px){
+ .hero-v2{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  height:auto;
+  min-height:100svh;
+  padding:calc(env(safe-area-inset-top) + 70px) clamp(20px,4vw,32px) calc(env(safe-area-inset-bottom) + 112px);
+  gap:0;
+ }
+ .hero-v2 .ut{order:1;align-self:stretch;max-width:720px}
+ .hero-v2 .hero-eyebrow{display:none}
+ .hero-v2 .pozdrav{margin:0 0 10px}
+ .hero-v2 h1{font-size:clamp(44px,7vw,68px);line-height:1.04;letter-spacing:-.035em;max-width:11em}
+ .hero-v2 .hero-description{font-size:clamp(16px,2.1vw,19px);line-height:1.45;margin:16px 0 20px}
+ .hero-visual{order:2;align-self:center;width:min(100%,520px);height:clamp(190px,29svh,290px);min-height:190px;margin:12px auto 0}
+ .hero-stats{order:3;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+ .hero-stats>div{min-height:70px;padding:10px 12px}
+ .hero-stats dt{font-size:clamp(24px,4.2vw,34px)}
+ .hero-stats dd{font-size:clamp(10px,1.35vw,12px);line-height:1.2}
+ .lista{bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;border-radius:26px}
+ .lista a,.lista i{height:48px;width:70px;border-radius:24px}
+ .lista svg{width:21px;height:21px}
+}
+@media(max-width:520px){
+ .hero-v2{padding:calc(env(safe-area-inset-top) + 64px) 18px calc(env(safe-area-inset-bottom) + 108px)}
+ .hero-v2 h1{font-size:clamp(40px,10.5vw,52px);line-height:1.06;letter-spacing:-.03em}
+ .hero-v2 .hero-description{font-size:15px;margin:13px 0 17px}
+ .hero-v2 .r{gap:9px}
+ .hero-v2 .pill{min-height:44px;padding-inline:15px}
+ .hero-visual{height:clamp(175px,24svh,220px);margin-top:8px}
+ .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+ .hero-stats>div{min-height:58px;flex-direction:row;align-items:center;gap:10px;padding:9px 11px}
+ .hero-stats dt{font-size:27px}
+ .hero-stats dd{font-size:11px}
+}
 </style>
 <nav class="lista" aria-label="Navigácia"><i></i>
 <a href="#domov"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.100 3.300a1.500 1.500 0 0 1 1.800 0l8 6.200c.4.300.6.700.6 1.200V19a2 2 0 0 1-2 2h-4.500v-6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v6H4.500a2 2 0 0 1-2-2v-8.300c0-.500.200-.900.600-1.200l8-6.200Z"/></svg><span data-en="Home">Domov</span></a>
