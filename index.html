@@ -256,6 +256,45 @@ body::before{content:"";position:fixed;z-index:20;inset:0 0 auto;height:calc(env
  .hero-stats dt{font-size:27px}
  .hero-stats dd{font-size:11px}
 }
+
+/* Final responsive correction: keep controls reachable and remove vertical dead space. */
+@media(max-width:899px){
+ .hero-v2{
+  height:auto!important;
+  min-height:100svh!important;
+  justify-content:flex-start!important;
+  align-content:start!important;
+  padding-top:calc(env(safe-area-inset-top) + 24px)!important;
+  padding-bottom:calc(env(safe-area-inset-bottom) + 104px)!important;
+ }
+ .hero-v2 .ut{margin:0!important;padding:0!important;align-self:stretch}
+ .hero-v2 .pozdrav{margin-top:0!important}
+ .hero-v2 .hero-visual{margin-top:12px!important}
+ .hero-v2 .hero-stats{margin-top:12px!important}
+ .lista .seg{
+  position:fixed!important;
+  z-index:80!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;
+  right:16px!important;
+  bottom:auto!important;
+  left:auto!important;
+  transform:none!important;
+  display:flex!important;
+  padding:3px!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+  background:var(--glass)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.8)!important;
+  backdrop-filter:blur(20px) saturate(1.8)!important;
+  box-shadow:0 6px 24px #00000014!important;
+ }
+ .lista .seg button{min-width:38px!important;width:auto!important;height:34px!important;padding:0 9px!important;border-radius:11px!important;font-size:12px!important}
+ .lista .seg button::after{display:none!important}
+ .lista .seg .theme-toggle{min-width:34px!important}
+}
+@media(min-width:900px){
+ .lista .seg{top:50%!important;right:9px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important}
+}
 </style>
 <nav class="lista" aria-label="Navigácia"><i></i>
 <a href="#domov"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.100 3.300a1.500 1.500 0 0 1 1.800 0l8 6.200c.4.300.6.700.6 1.200V19a2 2 0 0 1-2 2h-4.500v-6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v6H4.500a2 2 0 0 1-2-2v-8.300c0-.500.200-.900.600-1.200l8-6.200Z"/></svg><span data-en="Home">Domov</span></a>
