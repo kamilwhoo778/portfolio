@@ -73,8 +73,10 @@ if source.count('data-en=') < 30:
     errors.append("Expected bilingual copy across the portfolio")
 if 'class="uv hero-v2"' not in source:
     errors.append("Missing Hero 2.0 section")
-if 'hero-2-motion' not in source or 'hero-tag' not in source:
+if 'hero-2-motion' not in source or 'hero-visual' not in source:
     errors.append("Missing Hero 2.0 motion design")
+if 'responsive-audit-fixes' not in source:
+    errors.append("Missing consolidated tablet and short-landscape safeguards")
 if 'case-studies' in source:
     errors.append("Removed case-study section is still present")
 
