@@ -241,8 +241,8 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:0}
 .case-wide dl{grid-column:2;grid-row:2/span 2;align-self:center}
 .case-wide .case-link{grid-column:1;grid-row:3}
 @media(hover:hover){.case-card:hover{transform:translateY(-4px);box-shadow:0 22px 60px #00000012}.case-card:hover .case-top a{transform:rotate(45deg);background:color-mix(in srgb,var(--case-accent) 18%,var(--fill))}}
-.js .case-card{opacity:0;translate:0 22px}
-.js .case-card.case-in{opacity:1;translate:0 0;transition:opacity .65s ease,translate .65s cubic-bezier(.2,.8,.2,1),transform .35s ease,box-shadow .35s ease}
+/* Keep case studies visible even if the reveal observer is delayed or unavailable. */
+.case-card{opacity:1;translate:none}
 @media(max-width:720px){.case-grid{grid-template-columns:1fr}.case-card{min-height:0}.case-wide{grid-column:auto;display:flex}.case-wide dl{align-self:auto}.case-card dl>div{grid-template-columns:78px 1fr}}
 @media(prefers-reduced-motion:reduce){.case-card,.case-card.case-in{opacity:1;translate:none;transition:none}}
 </style>
