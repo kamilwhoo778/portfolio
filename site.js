@@ -19,11 +19,17 @@ const lesk = a => { a.classList.remove("lesk"); a.offsetWidth; a.classList.add("
 // numbers count up once
 if (!reduced) $$("[data-n]").forEach((e, i) => { const n = +e.dataset.n, s = e.dataset.s, t0 = performance.now() + 250 + i * 110; e.textContent = "0" + s; const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1100)); e.textContent = Math.round(n * (1 - (1 - p) ** 4)) + s; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
 
+// look: follows the system until someone picks one
+const vzhlad = $(".vzhlad"), system = matchMedia("(prefers-color-scheme: dark)"), tmavy = () => (root.dataset.theme || (system.matches ? "dark" : "light")) === "dark";
+const ukazVzhlad = () => { vzhlad.setAttribute("aria-pressed", tmavy()); if (root.dataset.theme) $$('meta[name="theme-color"]').forEach(m => { m.content = tmavy() ? "#000000" : "#ffffff"; }); };
+vzhlad.onclick = () => { root.dataset.theme = tmavy() ? "light" : "dark"; ukazVzhlad(); try { localStorage.setItem("portfolio-theme", root.dataset.theme); } catch {} };
+system.addEventListener("change", ukazVzhlad); ukazVzhlad();
+
 // language
 const TX = $$("[data-en]").map(e => [e, e.textContent.replace(/(^|\s)([a-z]) /gi, "$1$2\u00a0"), e.dataset.en]); let L = "sk";
-const jazyk = l => { L = l; root.lang = l; TX.forEach(([e, sk, en]) => { e.textContent = l === "en" ? en : sk; }); $$(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l)); try { localStorage.setItem("jazyk", l); } catch {} };
+const jazyk = l => { L = l; root.lang = l; TX.forEach(([e, sk, en]) => { e.textContent = l === "en" ? en : sk; }); $$("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l)); vzhlad.setAttribute("aria-label", l === "en" ? "Dark appearance" : "Tmavý vzhľad"); try { localStorage.setItem("jazyk", l); } catch {} };
 
-$$(".seg button").forEach(b => { b.onclick = () => jazyk(b.dataset.l); });
+$$("[data-l]").forEach(b => { b.onclick = () => jazyk(b.dataset.l); });
 let ul = "sk"; try { ul = localStorage.getItem("jazyk") || "sk"; } catch {} jazyk(ul);
 
 // windows drift in with the scroll; tab bar follows
@@ -53,6 +59,7 @@ const sceny = $$(".ram").map(ram => {
     kr.forEach((li, i) => { const a = step[i], b = step[i + 1] ?? d; li.style.setProperty("--p", cl((t - a) / (b - a)).toFixed(3)); li.className = t >= a && (t < b || i === 2) ? "ma" : ""; });
     raf = v.paused ? 0 : requestAnimationFrame(kresli);
   };
+  for (const e of ["play", "pause"]) v.addEventListener(e, () => ram.setAttribute("aria-pressed", !v.paused));
   const hraj = () => { if (vidno && !stop) v.play().catch(() => {}); };
   v.addEventListener("play", () => { if (!raf) kresli(); });
   // dissolve back to the first frame instead of a jump
