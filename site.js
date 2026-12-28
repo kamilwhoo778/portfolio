@@ -4,21 +4,26 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, root = d
 // names arrive letter by letter, blocks one after another; without motion everything is simply there
 if (!reduced) {
   window.bezi = true; root.classList.add("js");
-  $$(".sc h2 .sl").forEach(h => { h.innerHTML = [...h.textContent].map((c, i) => `<b aria-hidden="true" style="--i:${i * 38}">${c}</b>`).join(""); });
+  $$(".sc h2 .sl").forEach(h => { h.innerHTML = [...h.textContent].map((c, i) => `<b aria-hidden="true" style="--i:${i * 22}">${c}</b>`).join(""); });
   // whatever arrives together is staggered; what arrives alone starts at once
-  const zjav = bloky => bloky.forEach((e, i) => {
-    e.style.setProperty("--d", i * 85); e.classList.add("tu"); setTimeout(() => e.style.setProperty("--d", 0), 1500 + i * 85);
-    if (e.matches(".pill.w")) setTimeout(() => lesk(e), 1000 + i * 85);
+  const zjav = (bloky, krok = 85) => bloky.forEach((e, i) => {
+    e.style.setProperty("--d", i * krok); e.classList.add("tu"); setTimeout(() => e.style.setProperty("--d", 0), 1500 + i * krok);
+    if (e.matches(".pill.w")) setTimeout(() => lesk(e), 700 + i * krok);
   });
   // outside the projects: each block as it enters the screen
   const po = new IntersectionObserver(es => { const bloky = es.filter(e => e.isIntersecting).map(e => e.target); bloky.forEach(e => po.unobserve(e)); zjav(bloky); }, { rootMargin: "0px 0px -9% 0px" });
   // a project's logo and words start once its screen has landed, not while the page is still gliding in,
   // and a screen the page only flew past (a tapped tab, a fast swipe) keeps its reveal for when you stop there
-  // (scrollend says so the moment the snap finishes; where it is missing, a short calm after the last scroll does)
-  const cakaju = new Set(); let klid = 0;
-  const pristal = () => { clearTimeout(klid); cakaju.forEach(s => { so.unobserve(s); zjav($$("h2, .od", s)); }); cakaju.clear(); };
-  const pockaj = () => { clearTimeout(klid); if (cakaju.size) klid = setTimeout(pristal, 150); };
-  const so = new IntersectionObserver(es => { es.forEach(e => e.intersectionRatio > .59 ? cakaju.add(e.target) : cakaju.delete(e.target)); pockaj(); }, { threshold: [0, .6] });
+  // (it starts once the screen is nearly in place and stays there a moment, or when scrollend says the snap finished,
+  // whichever comes first; where scrollend is missing, a short calm after the last scroll does)
+  const cakaju = new Set(), skoro = new Set(); let klid = 0, tesne = 0;
+  const pristal = () => { clearTimeout(klid); clearTimeout(tesne); cakaju.forEach(s => { so.unobserve(s); skoro.delete(s); zjav($$("h2, .od", s), 55); }); cakaju.clear(); };
+  const pockaj = () => { clearTimeout(klid); if (cakaju.size) klid = setTimeout(pristal, 100); };
+  const so = new IntersectionObserver(es => {
+    es.forEach(e => { const r = e.intersectionRatio; r > .59 ? cakaju.add(e.target) : cakaju.delete(e.target); r > .89 ? skoro.add(e.target) : skoro.delete(e.target); });
+    clearTimeout(tesne); if (skoro.size) tesne = setTimeout(() => { if (skoro.size) pristal(); }, 60);
+    pockaj();
+  }, { threshold: [0, .6, .9] });
   addEventListener("scroll", () => { if (cakaju.size) pockaj(); }, { passive: true });
   addEventListener("scrollend", () => { if (cakaju.size) pristal(); });
   requestAnimationFrame(() => { $$(".od").filter(e => !e.closest(".sc")).forEach(e => po.observe(e)); $$(".sc").forEach(s => so.observe(s)); });
