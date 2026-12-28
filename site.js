@@ -4,13 +4,29 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, root = d
 // names arrive letter by letter, blocks one after another; without motion everything is simply there
 if (!reduced) {
   window.bezi = true; root.classList.add("js");
-  $$(".sc h2 .sl").forEach(h => { h.innerHTML = [...h.textContent].map((c, i) => `<b aria-hidden="true" style="--i:${i * 38}">${c}</b>`).join(""); });
-  // whatever enters the screen together is staggered; what enters alone starts at once
-  const po = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach(({ target: e }, i) => {
-    po.unobserve(e); e.style.setProperty("--d", i * 85); e.classList.add("tu"); setTimeout(() => e.style.setProperty("--d", 0), 1500 + i * 85);
-    if (e.matches(".pill.w")) setTimeout(() => lesk(e), 1000 + i * 85);
-  }), { rootMargin: "0px 0px -9% 0px" });
-  requestAnimationFrame(() => $$(".sc h2, .od").forEach(e => po.observe(e)));
+  $$(".sc h2 .sl").forEach(h => { h.innerHTML = [...h.textContent].map((c, i) => `<b aria-hidden="true" style="--i:${i * 22}">${c}</b>`).join(""); });
+  // whatever arrives together is staggered; what arrives alone starts at once
+  const zjav = (bloky, krok = 85) => bloky.forEach((e, i) => {
+    e.style.setProperty("--d", i * krok); e.classList.add("tu"); setTimeout(() => e.style.setProperty("--d", 0), 1500 + i * krok);
+    if (e.matches(".pill.w")) setTimeout(() => lesk(e), 700 + i * krok);
+  });
+  // outside the projects: each block as it enters the screen
+  const po = new IntersectionObserver(es => { const bloky = es.filter(e => e.isIntersecting).map(e => e.target); bloky.forEach(e => po.unobserve(e)); zjav(bloky); }, { rootMargin: "0px 0px -9% 0px" });
+  // a project's logo and words start once its screen has landed, not while the page is still gliding in,
+  // and a screen the page only flew past (a tapped tab, a fast swipe) keeps its reveal for when you stop there
+  // (it starts once the screen is nearly in place and stays there a moment, or when scrollend says the snap finished,
+  // whichever comes first; where scrollend is missing, a short calm after the last scroll does)
+  const cakaju = new Set(), skoro = new Set(); let klid = 0, tesne = 0;
+  const pristal = () => { clearTimeout(klid); clearTimeout(tesne); cakaju.forEach(s => { so.unobserve(s); skoro.delete(s); zjav($$("h2, .od", s), 55); }); cakaju.clear(); };
+  const pockaj = () => { clearTimeout(klid); if (cakaju.size) klid = setTimeout(pristal, 100); };
+  const so = new IntersectionObserver(es => {
+    es.forEach(e => { const r = e.intersectionRatio; r > .59 ? cakaju.add(e.target) : cakaju.delete(e.target); r > .89 ? skoro.add(e.target) : skoro.delete(e.target); });
+    clearTimeout(tesne); if (skoro.size) tesne = setTimeout(() => { if (skoro.size) pristal(); }, 60);
+    pockaj();
+  }, { threshold: [0, .6, .9] });
+  addEventListener("scroll", () => { if (cakaju.size) pockaj(); }, { passive: true });
+  addEventListener("scrollend", () => { if (cakaju.size) pristal(); });
+  requestAnimationFrame(() => { $$(".od").filter(e => !e.closest(".sc")).forEach(e => po.observe(e)); $$(".sc").forEach(s => so.observe(s)); });
 }
 // he ducks behind the numbers once the hero is mostly gone and comes back up when it returns;
 // one timed move, never tied to the finger, so it cannot stutter
@@ -33,7 +49,7 @@ $$("[data-l]").forEach(b => { b.onclick = () => jazyk(b.dataset.l); });
 let ul = "sk"; try { ul = localStorage.getItem("jazyk") || "sk"; } catch {} jazyk(ul);
 
 // windows drift in with the scroll; tab bar follows
-const sc = $$(".sc"), taby = $$(".lista a"), bod = $(".lista i"), casti = taby.map(a => $(a.hash)), cl = v => Math.min(1, Math.max(0, v)); let tab = -1;
+const sc = $$(".sc"), obaly = sc.map(s => $(".obal", s)), taby = $$(".lista a"), bod = $(".lista i"), casti = taby.map(a => $(a.hash)), cl = v => Math.min(1, Math.max(0, v)); let tab = -1;
 let zam = 0;
 const ozn = n => { if (n !== tab) { tab = n; taby.forEach((a, i) => a.setAttribute("aria-current", i === n)); bod.style.transform = `translateX(${n * 100}%)`; } };
 // a tapped tab lights up at once and stays lit until the page stops moving
@@ -41,7 +57,8 @@ const drz = () => { clearTimeout(zam); zam = setTimeout(() => { zam = 0; scroll(
 taby.forEach((a, i) => a.addEventListener("click", () => { ozn(i); drz(); }));
 const scroll = () => {
   const H = innerHeight;
-  if (!reduced) sc.forEach(s => { const y = $(".obal", s).getBoundingClientRect().top; if (y < H && y > -H) s.style.setProperty("--v", (1 - (1 - cl((H - y) / (H * .34))) ** 2).toFixed(3)); });
+  // --v lives on the window's own box, so a scroll frame restyles the window, not the logo and words beside it
+  if (!reduced) obaly.forEach(o => { const y = o.getBoundingClientRect().top; if (y < H && y > -H) o.style.setProperty("--v", (1 - (1 - cl((H - y) / (H * .34))) ** 2).toFixed(3)); });
   if (zam) return; let n = 0; casti.forEach((s, i) => { if (s.getBoundingClientRect().top < H * .5) n = i; }); if (H + scrollY > root.scrollHeight - 40) n = casti.length - 1;
   ozn(n);
 };
