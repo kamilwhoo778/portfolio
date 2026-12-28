@@ -14,10 +14,13 @@ if (!reduced) {
   const po = new IntersectionObserver(es => { const bloky = es.filter(e => e.isIntersecting).map(e => e.target); bloky.forEach(e => po.unobserve(e)); zjav(bloky); }, { rootMargin: "0px 0px -9% 0px" });
   // a project's logo and words start once its screen has landed, not while the page is still gliding in,
   // and a screen the page only flew past (a tapped tab, a fast swipe) keeps its reveal for when you stop there
+  // (scrollend says so the moment the snap finishes; where it is missing, a short calm after the last scroll does)
   const cakaju = new Set(); let klid = 0;
-  const pristal = () => { clearTimeout(klid); if (cakaju.size) klid = setTimeout(() => { cakaju.forEach(s => { so.unobserve(s); zjav($$("h2, .od", s)); }); cakaju.clear(); }, 90); };
-  const so = new IntersectionObserver(es => { es.forEach(e => e.intersectionRatio > .59 ? cakaju.add(e.target) : cakaju.delete(e.target)); pristal(); }, { threshold: [0, .6] });
-  addEventListener("scroll", () => { if (cakaju.size) pristal(); }, { passive: true });
+  const pristal = () => { clearTimeout(klid); cakaju.forEach(s => { so.unobserve(s); zjav($$("h2, .od", s)); }); cakaju.clear(); };
+  const pockaj = () => { clearTimeout(klid); if (cakaju.size) klid = setTimeout(pristal, 150); };
+  const so = new IntersectionObserver(es => { es.forEach(e => e.intersectionRatio > .59 ? cakaju.add(e.target) : cakaju.delete(e.target)); pockaj(); }, { threshold: [0, .6] });
+  addEventListener("scroll", () => { if (cakaju.size) pockaj(); }, { passive: true });
+  addEventListener("scrollend", () => { if (cakaju.size) pristal(); });
   requestAnimationFrame(() => { $$(".od").filter(e => !e.closest(".sc")).forEach(e => po.observe(e)); $$(".sc").forEach(s => so.observe(s)); });
 }
 // he ducks behind the numbers once the hero is mostly gone and comes back up when it returns;
