@@ -4,20 +4,35 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, root = d
 // names arrive letter by letter, blocks one after another; without motion everything is simply there
 if (!reduced) {
   window.bezi = true; root.classList.add("js");
-  $$(".sc h2 .sl").forEach(h => { h.innerHTML = [...h.textContent].map((c, i) => `<b aria-hidden="true" style="--i:${i * 22}">${c}</b>`).join(""); });
+  $$(".sc h2 .sl").forEach(h => { h.innerHTML = [...h.textContent].map((c, i) => `<b aria-hidden="true" style="--i:${i * 14}">${c}</b>`).join(""); });
   // whatever arrives together is staggered; what arrives alone starts at once
   const zjav = (bloky, krok = 85) => bloky.forEach((e, i) => {
     e.style.setProperty("--d", i * krok); e.classList.add("tu"); setTimeout(() => e.style.setProperty("--d", 0), 1500 + i * krok);
     if (e.matches(".pill.w")) setTimeout(() => lesk(e), 700 + i * krok);
   });
+  // the hero arrives as one: words first, then the cards, and only then does he rise behind solid cards
+  const uv = $(".uv"), uvod = () => {
+    const text = $$(".ut .od", uv), karty = $$(".cisla .od", uv);
+    [...text, ...karty].forEach(e => po.unobserve(e));
+    text.forEach((e, t) => e.style.setProperty("--d", 50 * t));
+    karty.forEach((e, c) => e.style.setProperty("--d", 80 + 20 * c));
+    [...text, ...karty].forEach(e => { e.classList.add("tu"); setTimeout(() => e.style.setProperty("--d", 0), 1500); });
+    uv.classList.add("zacal");
+    // only a number worth counting counts, in step with its card
+    $$("[data-n]", uv).filter(e => +e.dataset.n >= 10).forEach(e => { const n = +e.dataset.n, s = e.dataset.s, t0 = performance.now() + 80; e.textContent = "0" + s; const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / 800)); e.textContent = Math.round(n * (1 - (1 - p) ** 4)) + s; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  };
   // outside the projects: each block as it enters the screen
-  const po = new IntersectionObserver(es => { const bloky = es.filter(e => e.isIntersecting).map(e => e.target); bloky.forEach(e => po.unobserve(e)); zjav(bloky); }, { rootMargin: "0px 0px -9% 0px" });
+  const po = new IntersectionObserver(es => {
+    const bloky = es.filter(e => e.isIntersecting).map(e => e.target); bloky.forEach(e => po.unobserve(e));
+    if (bloky.some(e => e.closest(".uv"))) uvod();
+    zjav(bloky.filter(e => !e.closest(".uv")));
+  }, { rootMargin: "0px 0px -9% 0px" });
   // a project's logo and words start once its screen has landed, not while the page is still gliding in,
   // and a screen the page only flew past (a tapped tab, a fast swipe) keeps its reveal for when you stop there
   // (it starts once the screen is nearly in place and stays there a moment, or when scrollend says the snap finished,
   // whichever comes first; where scrollend is missing, a short calm after the last scroll does)
   const cakaju = new Set(), skoro = new Set(); let klid = 0, tesne = 0;
-  const pristal = () => { clearTimeout(klid); clearTimeout(tesne); cakaju.forEach(s => { so.unobserve(s); skoro.delete(s); zjav($$("h2, .od", s), 55); }); cakaju.clear(); };
+  const pristal = () => { clearTimeout(klid); clearTimeout(tesne); cakaju.forEach(s => { so.unobserve(s); skoro.delete(s); zjav($$("h2, .od", s), 45); }); cakaju.clear(); };
   const pockaj = () => { clearTimeout(klid); if (cakaju.size) klid = setTimeout(pristal, 100); };
   const so = new IntersectionObserver(es => {
     es.forEach(e => { const r = e.intersectionRatio; r > .59 ? cakaju.add(e.target) : cakaju.delete(e.target); r > .89 ? skoro.add(e.target) : skoro.delete(e.target); });
@@ -32,8 +47,6 @@ if (!reduced) {
 // one timed move, never tied to the finger, so it cannot stutter
 if (!reduced) new IntersectionObserver(([e]) => { const k = $(".kto").classList; if (e.intersectionRatio < .4) k.add("dole"); else if (e.intersectionRatio > .55) k.remove("dole"); }, { threshold: [.4, .55] }).observe($(".uv"));
 const lesk = a => { a.classList.remove("lesk"); a.offsetWidth; a.classList.add("lesk"); };
-// numbers count up once
-if (!reduced) $$("[data-n]").forEach((e, i) => { const n = +e.dataset.n, s = e.dataset.s, t0 = performance.now() + 250 + i * 110; e.textContent = "0" + s; const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1100)); e.textContent = Math.round(n * (1 - (1 - p) ** 4)) + s; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
 
 // look: follows the system until someone picks one
 const vzhlad = $(".vzhlad"), system = matchMedia("(prefers-color-scheme: dark)"), tmavy = () => (root.dataset.theme || (system.matches ? "dark" : "light")) === "dark";
@@ -71,6 +84,8 @@ const PRIBEH = { "nacas": [0, 4.8, 7.5], "nacas-m": [0, 4.9, 8.1], "film": [0, 3
 const uzky = innerWidth <= 640;
 const sceny = $$(".ram").map(ram => {
   const kto = uzky && PRIBEH[ram.dataset.v + "-m"] ? ram.dataset.v + "-m" : ram.dataset.v, step = PRIBEH[kto], v = $("video", ram); if (uzky && v.dataset.m) v.src = v.dataset.m; const sekcia = ram.closest(".sc"), kr = $$("li", sekcia); let stop = false, vidno = false, raf = 0;
+  // a visible play/pause, like the button it lives in
+  ram.insertAdjacentHTML("beforeend", '<span class="pp" aria-hidden="true"></span>'); ram.setAttribute("aria-pressed", "false");
   const kresli = () => {
     const t = v.currentTime, d = v.duration || 12;
     kr.forEach((li, i) => { const a = step[i], b = step[i + 1] ?? d; li.style.setProperty("--p", cl((t - a) / (b - a)).toFixed(3)); li.className = t >= a && (t < b || i === 2) ? "ma" : ""; });
@@ -80,7 +95,7 @@ const sceny = $$(".ram").map(ram => {
   const hraj = () => { if (vidno && !stop) v.play().catch(() => {}); };
   v.addEventListener("play", () => { if (!raf) kresli(); });
   // dissolve back to the first frame instead of a jump
-  v.addEventListener("ended", () => { if (!reduced) lesk($(".pill.w", sekcia)); ram.classList.add("znova"); setTimeout(() => { v.currentTime = 0; hraj(); ram.classList.remove("znova"); }, 700); });
+  v.addEventListener("ended", () => { ram.classList.add("znova"); setTimeout(() => { v.currentTime = 0; hraj(); ram.classList.remove("znova"); }, 700); });
   ram.onclick = () => { stop = !v.paused; stop ? v.pause() : v.play(); };
   kr.forEach((li, i) => { $("button", li).onclick = () => { stop = false; v.currentTime = step[i] + .01; v.play().catch(() => {}); if (!raf) kresli(); }; });
   kresli(); if (reduced) stop = true;
